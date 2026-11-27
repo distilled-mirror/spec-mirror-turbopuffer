@@ -271,7 +271,8 @@
                       "description": "The status of the request."
                     },
                     "message": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "A message describing the result of the request."
                     }
                   },
                   "required": [
@@ -310,10 +311,12 @@
                 "properties": {
                   "num": {
                     "type": "integer",
+                    "minimum": 0,
                     "description": "The number of searches to run."
                   },
                   "top_k": {
                     "type": "integer",
+                    "minimum": 0,
                     "description": "Search for `top_k` nearest neighbors."
                   },
                   "filters": {
@@ -360,6 +363,7 @@
                       "type": "array",
                       "items": {
                         "type": "object",
+                        "description": "One of the searches the evaluation ran: its query vector, sampled at random from the namespace's vectors unless `rank_by` is set, and the query's true nearest neighbors, found by exhaustive search. Recall compares these neighbors to the results of the approximate nearest neighbor (ANN) search.\n",
                         "properties": {
                           "query_vector": {
                             "description": "The query vector used for this search.",
@@ -504,6 +508,14 @@
                   },
                   {
                     "$ref": "#/components/schemas/Query"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "rerank_by": {
+                        "$ref": "#/components/schemas/RerankModelParams"
+                      }
+                    }
                   }
                 ]
               }
@@ -571,6 +583,8 @@
                         "anyOf": [
                           {
                             "type": "integer",
+                            "description": "Limits the total number of reranked documents returned.",
+                            "minimum": 0,
                             "x-stainless-skip": [
                               "go"
                             ]
@@ -733,6 +747,7 @@
                   "required": [
                     "token"
                   ],
+                  "description": "The response to a successful request to start a copy.",
                   "properties": {
                     "token": {
                       "type": "string",
@@ -892,11 +907,13 @@
           },
           "approx_row_count": {
             "type": "integer",
+            "minimum": 0,
             "format": "int64",
             "description": "The approximate number of rows in the namespace."
           },
           "approx_logical_bytes": {
             "type": "integer",
+            "minimum": 0,
             "format": "int64",
             "description": "The approximate number of logical bytes in the namespace."
           },
@@ -914,10 +931,12 @@
             "$ref": "#/components/schemas/Encryption"
           },
           "index": {
+            "description": "The state of the namespace's index.",
             "oneOf": [
               {
                 "type": "object",
                 "title": "index-up-to-date",
+                "description": "Every document in the namespace is indexed.",
                 "properties": {
                   "status": {
                     "const": "up-to-date"
@@ -930,18 +949,26 @@
               {
                 "type": "object",
                 "title": "index-updating",
+                "description": "Some documents are in the write-ahead log and haven't been indexed yet.",
                 "properties": {
                   "status": {
                     "const": "updating"
                   },
                   "unindexed_bytes": {
                     "type": "integer",
+                    "minimum": 0,
                     "description": "The number of bytes in the namespace that are in the write-ahead log but have not yet been indexed."
+                  },
+                  "unindexed_rows": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "The number of rows in the write-ahead log that have not yet been indexed."
                   }
                 },
                 "required": [
                   "status",
-                  "unindexed_bytes"
+                  "unindexed_bytes",
+                  "unindexed_rows"
                 ]
               }
             ]
@@ -979,6 +1006,7 @@
               },
               {
                 "type": "boolean",
+                "description": "`true` to enable pinning with the default configuration, or `false` to remove pinning.\n",
                 "x-stainless-skip": [
                   "go"
                 ]
@@ -1079,11 +1107,15 @@
           "disable_backpressure": {
             "type": "boolean",
             "description": "Disables write throttling (HTTP 429 responses) during high-volume ingestion.\n"
+          },
+          "create_namespace": {
+            "type": "boolean",
+            "description": "If `true`, ensures the namespace is created, even if the request writes no documents. Creating an empty namespace requires the `id` type to be declared in `schema`. If `false`, a namespace is never created, and a 404 is returned if it does not exist. If omitted, a namespace is created by the first request that writes documents.\n"
           }
         }
       },
       "PatchByFilter": {
-        "description": "The patch and filter specifying which documents to patch.",
+        "description": "Sets the attributes in `patch` on every document that matches `filters`.",
         "required": [
           "patch",
           "filters"
@@ -1105,6 +1137,7 @@
         "properties": {
           "billable_logical_bytes_written": {
             "type": "integer",
+            "minimum": 0,
             "description": "The number of billable logical bytes written to the namespace."
           },
           "query": {
@@ -1121,7 +1154,18 @@
         "properties": {
           "server_total_ms": {
             "type": "integer",
+            "minimum": 0,
             "description": "Request time measured on the server, in milliseconds."
+          },
+          "embedding_tokens": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "The number of tokens embedded. Only set when using a native embedding model.\n"
+          },
+          "embedding_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Time spent embedding text, in milliseconds. Only set when using a native embedding model.\n"
           }
         },
         "required": [
@@ -1142,18 +1186,22 @@
           },
           "rows_affected": {
             "type": "integer",
+            "minimum": 0,
             "description": "The number of rows affected by the write request."
           },
           "rows_upserted": {
             "type": "integer",
+            "minimum": 0,
             "description": "The number of rows upserted by the write request."
           },
           "rows_patched": {
             "type": "integer",
+            "minimum": 0,
             "description": "The number of rows patched by the write request."
           },
           "rows_deleted": {
             "type": "integer",
+            "minimum": 0,
             "description": "The number of rows deleted by the write request."
           },
           "rows_remaining": {
@@ -1205,7 +1253,8 @@
           },
           "top_k": {
             "description": "The number of results to return.",
-            "type": "integer"
+            "type": "integer",
+            "minimum": 0
           },
           "offset": {
             "description": "Number of documents to skip before returning results. Supported only in v2 queries with an explicit `rank_by` and `top_k` or `limit`.\n",
@@ -1250,6 +1299,7 @@
             "anyOf": [
               {
                 "type": "integer",
+                "minimum": 0,
                 "x-stainless-skip": [
                   "go"
                 ]
@@ -1270,22 +1320,44 @@
           },
           "consistency": {
             "description": "The consistency level for a query.",
-            "type": "object",
-            "properties": {
-              "level": {
-                "anyOf": [
-                  {
-                    "const": "strong",
-                    "description": "Strong consistency. Requires a round-trip to object storage to fetch the latest writes.\n"
-                  },
-                  {
-                    "const": "eventual",
-                    "description": "Eventual consistency. Does not require a round-trip to object storage, but may not see the latest writes.\n"
-                  }
+            "discriminator": {
+              "propertyName": "level"
+            },
+            "oneOf": [
+              {
+                "type": "object",
+                "title": "strong",
+                "description": "Strong consistency. Requires a round-trip to object storage to fetch the latest writes.\n",
+                "additionalProperties": false,
+                "required": [
+                  "level"
                 ],
-                "description": "The query's consistency level."
+                "properties": {
+                  "level": {
+                    "const": "strong"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "title": "eventual",
+                "description": "Eventual consistency. Does not require a round-trip to object storage, but may not see the latest writes.\n",
+                "required": [
+                  "level"
+                ],
+                "properties": {
+                  "level": {
+                    "const": "eventual"
+                  },
+                  "max_staleness_seconds": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 3600,
+                    "description": "How long the query may reuse the node's cached view of the namespace before refreshing it from object storage. Defaults to 60.\n"
+                  }
+                }
               }
-            }
+            ]
           }
         }
       },
@@ -1296,7 +1368,8 @@
         "properties": {
           "total": {
             "description": "Limits the total number of documents returned after reranking.",
-            "type": "integer"
+            "type": "integer",
+            "minimum": 0
           }
         },
         "required": [
@@ -1309,10 +1382,12 @@
         "properties": {
           "billable_logical_bytes_queried": {
             "type": "integer",
+            "minimum": 0,
             "description": "The number of billable logical bytes queried from the namespace."
           },
           "billable_logical_bytes_returned": {
             "type": "integer",
+            "minimum": 0,
             "description": "The number of billable logical bytes returned from the query."
           }
         },
@@ -1335,19 +1410,33 @@
           },
           "server_total_ms": {
             "type": "integer",
+            "minimum": 0,
             "description": "Request time measured on the server, including time spent waiting for other queries to complete if the namespace was at its concurrency limit.\n"
           },
           "query_execution_ms": {
             "type": "integer",
+            "minimum": 0,
             "description": "Request time measured on the server, excluding time spent waiting due to the namespace concurrency limit.\n"
           },
           "exhaustive_search_count": {
             "type": "integer",
+            "minimum": 0,
             "description": "The number of unindexed documents processed by the query."
           },
           "approx_namespace_size": {
             "type": "integer",
+            "minimum": 0,
             "description": "the approximate number of documents in the namespace."
+          },
+          "embedding_tokens": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "The number of tokens embedded. Only set when using a native embedding model.\n"
+          },
+          "embedding_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Time spent embedding text, in milliseconds. Only set when using a native embedding model.\n"
           }
         },
         "required": [
@@ -1360,7 +1449,7 @@
         ]
       },
       "QueryResult": {
-        "description": "The result of a query.",
+        "description": "The result of a query. With `aggregate_by`, `aggregations` maps each aggregation's label to its value. With `group_by` as well, `aggregation_groups` holds one object per group instead, with its group key and the value of each aggregation.\n",
         "type": "object",
         "allOf": [
           {
@@ -1391,7 +1480,8 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/SingleQueryResult"
-            }
+            },
+            "description": "The results of each subquery, in the same order as `queries`. With `rerank_by`, a single result combining the subqueries' rows.\n"
           },
           "performance": {
             "$ref": "#/components/schemas/QueryPerformance"
@@ -1407,6 +1497,7 @@
         ]
       },
       "SingleQueryResult": {
+        "description": "The result of a query, or of one subquery of a multi-query. With `aggregate_by`, `aggregations` maps each aggregation's label to its value. With `group_by` as well, `aggregation_groups` holds one object per group instead, with its group key and the value of each aggregation.\n",
         "type": "object",
         "properties": {
           "aggregations": {
@@ -1423,7 +1514,8 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Row"
-            }
+            },
+            "description": "The documents that matched the query, ordered by `rank_by`. Only present when `rank_by` is set.\n"
           }
         }
       },
@@ -1497,8 +1589,9 @@
             "type": "string"
           },
           {
-            "description": "An integer ID.",
-            "type": "integer"
+            "description": "An unsigned 64-bit integer ID.",
+            "type": "integer",
+            "minimum": 0
           }
         ],
         "description": "An identifier for a document."
@@ -1550,7 +1643,8 @@
         "properties": {
           "total": {
             "description": "Limits the total number of documents returned.",
-            "type": "integer"
+            "type": "integer",
+            "minimum": 0
           },
           "per": {
             "description": "Limits the number of documents with the same value for a set of attributes (the \"limit key\") that can appear in the results.\n",
@@ -1565,7 +1659,8 @@
               },
               "limit": {
                 "description": "The maximum number of documents to return for each value of the limit key.\n",
-                "type": "integer"
+                "type": "integer",
+                "minimum": 0
               }
             },
             "required": [
@@ -1605,7 +1700,23 @@
           },
           {
             "$ref": "#/components/schemas/AttributeSchemaConfig"
+          },
+          {
+            "$ref": "#/components/schemas/AttributeSchemaDrop"
           }
+        ]
+      },
+      "AttributeSchemaDrop": {
+        "description": "Drops the attribute from the namespace. Cannot be combined with other schema settings.\n",
+        "type": "object",
+        "properties": {
+          "drop": {
+            "description": "Must be `true`.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "drop"
         ]
       },
       "AttributeSchemaConfig": {
@@ -1661,6 +1772,7 @@
           {
             "type": "object",
             "title": "running",
+            "description": "The copy is still in progress.",
             "required": [
               "status",
               "start_time"
@@ -1683,6 +1795,7 @@
           {
             "type": "object",
             "title": "finished",
+            "description": "The copy has finished, successfully or not.",
             "required": [
               "status",
               "start_time",
@@ -1704,13 +1817,15 @@
                 "description": "The time at which the operation finished."
               },
               "result": {
-                "$ref": "#/components/schemas/CopyFromNamespaceOperationResult"
+                "$ref": "#/components/schemas/CopyFromNamespaceOperationResult",
+                "description": "The result of the copy."
               }
             }
           }
         ]
       },
       "CopyFromNamespaceOperationResult": {
+        "description": "The result of a finished copy operation.",
         "oneOf": [
           {
             "type": "object",
@@ -1724,7 +1839,8 @@
                   {
                     "$ref": "#/components/schemas/WriteResult"
                   }
-                ]
+                ],
+                "description": "The copy succeeded, with the result of its write."
               }
             }
           },
@@ -1736,7 +1852,8 @@
             ],
             "properties": {
               "error": {
-                "$ref": "#/components/schemas/OperationError"
+                "$ref": "#/components/schemas/OperationError",
+                "description": "The copy failed, with its error."
               }
             }
           }
@@ -1744,6 +1861,7 @@
       },
       "OperationError": {
         "type": "object",
+        "description": "The error of an asynchronous operation that failed.",
         "required": [
           "status_code",
           "detail"
@@ -1751,6 +1869,7 @@
         "properties": {
           "status_code": {
             "type": "integer",
+            "minimum": 0,
             "description": "The HTTP status code of the operation's error."
           },
           "detail": {
@@ -1776,6 +1895,7 @@
       },
       "CopyFromNamespaceConfig": {
         "type": "object",
+        "description": "Configuration for copying documents from another namespace.",
         "properties": {
           "source_namespace": {
             "type": "string",
@@ -1813,6 +1933,7 @@
         "oneOf": [
           {
             "type": "boolean",
+            "description": "Whether to enable full-text search with the default configuration.",
             "x-stainless-skip": [
               "go"
             ]
@@ -1855,6 +1976,7 @@
           },
           "max_token_length": {
             "type": "integer",
+            "minimum": 0,
             "description": "Maximum length of a token in bytes. Tokens larger than this value during tokenization will be filtered out. Has to be between `1` and `254` (inclusive). Defaults to `39`.\n"
           },
           "tokenizer": {
@@ -1949,6 +2071,7 @@
         "oneOf": [
           {
             "type": "boolean",
+            "description": "Whether to create an ANN index with the default configuration.",
             "x-stainless-skip": [
               "go"
             ]
@@ -2004,6 +2127,7 @@
           },
           "dims": {
             "type": "integer",
+            "minimum": 0,
             "description": "The dimensionality to embed at. If not set, will pick the default for this model. If you're storing embeddings in an existing attribute, this can be omitted, and may not be set to a value other than the dimensions of that attribute.\n"
           }
         },
@@ -2046,6 +2170,13 @@
               "key_name": {
                 "type": "string",
                 "description": "The identifier of the CMEK key to use for encryption. For GCP, the fully-qualified resource name of the key. For AWS, the ARN of the key.\n"
+              },
+              "encryption_context": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "The AWS KMS encryption context to send with every request that uses the key. Only supported on AWS, and must be enabled for your organization. Keys may not start with `tpuf:` or `aws:`.\n"
               }
             },
             "required": [
@@ -2107,11 +2238,13 @@
           },
           "ready_replicas": {
             "type": "integer",
+            "minimum": 0,
             "format": "int64",
             "description": "The number of replicas that are warm and serving traffic."
           },
           "replicas": {
             "type": "integer",
+            "minimum": 0,
             "format": "int64",
             "description": "The number of running replicas for the namespace. Replicas are billed once running, even before they finish warming their caches and become ready to serve traffic. This count is updated independently and may briefly disagree with the other status fields.\n"
           },
@@ -2184,6 +2317,73 @@
                 "type": "string",
                 "title": "attr",
                 "description": "The name of the attribute to sum (must be of numeric type).\n"
+              }
+            ],
+            "additionalItems": false
+          },
+          {
+            "type": "array",
+            "description": "The mean of the non-null values of the given attribute, as a float. Integer values are accumulated in float64 and round once the running sum passes 2^53. Omitted from the response when every value is null.\n",
+            "prefixItems": [
+              {
+                "const": "Avg"
+              },
+              {
+                "type": "string",
+                "title": "attr",
+                "description": "The name of the attribute to average (must be a scalar `int`, `uint`, or `float`).\n"
+              }
+            ],
+            "additionalItems": false
+          },
+          {
+            "type": "array",
+            "description": "The smallest non-null value of the given attribute. Omitted from the response when every value is null.\n",
+            "prefixItems": [
+              {
+                "const": "Min"
+              },
+              {
+                "type": "string",
+                "title": "attr",
+                "description": "The name of the attribute (must be a scalar type other than `bytes`: `string`, `int`, `uint`, `float`, `bool`, `uuid`, or `datetime`).\n"
+              }
+            ],
+            "additionalItems": false
+          },
+          {
+            "type": "array",
+            "description": "The largest non-null value of the given attribute. Omitted from the response when every value is null.\n",
+            "prefixItems": [
+              {
+                "const": "Max"
+              },
+              {
+                "type": "string",
+                "title": "attr",
+                "description": "The name of the attribute (must be a scalar type other than `bytes`: `string`, `int`, `uint`, `float`, `bool`, `uuid`, or `datetime`).\n"
+              }
+            ],
+            "additionalItems": false
+          },
+          {
+            "type": "array",
+            "description": "An estimate of the value at the given quantile of the non-null values of the given attribute, as a float. Computed with an exponential histogram of at most 160 buckets and a maximum scale of 20. The minimum and maximum quantiles are exact. Omitted from the response when every value is null.\n",
+            "prefixItems": [
+              {
+                "const": "ApproxPercentile"
+              },
+              {
+                "type": "string",
+                "title": "attr",
+                "description": "The name of the attribute (must be a scalar `int`, `uint`, or `float`).\n"
+              },
+              {
+                "type": "number",
+                "title": "quantile",
+                "minimum": 0,
+                "maximum": 1,
+                "description": "The quantile to estimate, between 0 and 1 (e.g. 0.99 for p99).\n"
               }
             ],
             "additionalItems": false
@@ -2298,7 +2498,8 @@
           },
           {
             "$ref": "#/components/schemas/RankBy",
-            "title": "Score"
+            "title": "Score",
+            "description": "The score of a ranking function, e.g. to return the score of one clause of a composite `rank_by`.\n"
           }
         ]
       },
@@ -2340,6 +2541,7 @@
       },
       "BranchFromNamespaceConfig": {
         "type": "object",
+        "description": "Configuration for branching from another namespace.",
         "properties": {
           "source_namespace": {
             "type": "string",
@@ -2392,6 +2594,7 @@
         "properties": {
           "min_query_chars": {
             "type": "integer",
+            "minimum": 0,
             "description": "Minimum number of characters in a query where this distance applies. Must be at least 3 · (distance + 1).\n"
           },
           "distance": {
@@ -3157,19 +3360,22 @@
           },
           {
             "type": "array",
+            "description": "Matches documents that don't match the filter.",
             "prefixItems": [
               {
                 "const": "Not"
               },
               {
                 "$ref": "#/components/schemas/Filter",
-                "title": "filter"
+                "title": "filter",
+                "description": "The filter to negate."
               }
             ],
             "additionalItems": false
           },
           {
             "type": "array",
+            "description": "Matches documents that match all of the filters.",
             "prefixItems": [
               {
                 "const": "And"
@@ -3179,13 +3385,15 @@
                 "items": {
                   "$ref": "#/components/schemas/Filter"
                 },
-                "title": "filters"
+                "title": "filters",
+                "description": "The filters to combine."
               }
             ],
             "additionalItems": false
           },
           {
             "type": "array",
+            "description": "Matches documents that match at least one of the filters.",
             "prefixItems": [
               {
                 "const": "Or"
@@ -3195,7 +3403,8 @@
                 "items": {
                   "$ref": "#/components/schemas/Filter"
                 },
-                "title": "filters"
+                "title": "filters",
+                "description": "The filters to combine."
               }
             ],
             "additionalItems": false
@@ -3204,6 +3413,7 @@
       },
       "RankByAnn": {
         "type": "array",
+        "description": "Rank by approximate nearest neighbor (ANN) search, ordering documents by the distance between their vector and the query vector, closest first.\n",
         "prefixItems": [
           {
             "type": "string",
@@ -3219,13 +3429,15 @@
               "type": "number",
               "x-turbopuffer-width": 32
             },
-            "title": "value"
+            "title": "value",
+            "description": "The query vector."
           }
         ],
         "additionalItems": false
       },
       "RankByAnnMulti": {
         "type": "array",
+        "description": "Rank by approximate nearest neighbor (ANN) search with late interaction. A document's distance is the sum of the distances from each query vector to its closest vector in the document's vector array.\n",
         "prefixItems": [
           {
             "type": "string",
@@ -3244,13 +3456,15 @@
                 "x-turbopuffer-width": 32
               }
             },
-            "title": "value"
+            "title": "value",
+            "description": "The query vectors, e.g. one per query token."
           }
         ],
         "additionalItems": false
       },
       "RankByAnnExpr": {
         "type": "array",
+        "description": "Rank by approximate nearest neighbor (ANN) search, with the query vector computed by an expression, e.g. by embedding text with `Embed`.\n",
         "prefixItems": [
           {
             "type": "string",
@@ -3269,6 +3483,7 @@
       },
       "RankByKnn": {
         "type": "array",
+        "description": "Rank by exact nearest neighbor (kNN) search, ordering documents by the distance between their vector and the query vector, closest first. Requires `filters`.\n",
         "prefixItems": [
           {
             "type": "string",
@@ -3284,13 +3499,15 @@
               "type": "number",
               "x-turbopuffer-width": 32
             },
-            "title": "value"
+            "title": "value",
+            "description": "The query vector."
           }
         ],
         "additionalItems": false
       },
       "RankByKnnMulti": {
         "type": "array",
+        "description": "Rank by exact nearest neighbor (kNN) search with late interaction. A document's distance is the sum of the distances from each query vector to its closest vector in the document's vector array.\n",
         "prefixItems": [
           {
             "type": "string",
@@ -3309,13 +3526,15 @@
                 "x-turbopuffer-width": 32
               }
             },
-            "title": "value"
+            "title": "value",
+            "description": "The query vectors, e.g. one per query token."
           }
         ],
         "additionalItems": false
       },
       "RankByKnnExpr": {
         "type": "array",
+        "description": "Rank by exact nearest neighbor (kNN) search, with the query vector computed by an expression, e.g. by embedding text with `Embed`. Requires `filters`.\n",
         "prefixItems": [
           {
             "type": "string",
@@ -3334,6 +3553,7 @@
       },
       "RankBySparseKnn": {
         "type": "array",
+        "description": "Rank by the distance between a sparse vector attribute and a sparse query vector.\n",
         "prefixItems": [
           {
             "type": "string",
@@ -3355,9 +3575,11 @@
         "additionalItems": false
       },
       "RankByText": {
+        "description": "Rank by BM25 (Best Matching 25, a classic full-text search scoring function, which scores documents higher when they contain more of the query's terms, especially rare ones), or by combining scores with operators like `Sum`, `Max`, and `Product`.\n",
         "anyOf": [
           {
             "type": "array",
+            "description": "Rank by how relevant an attribute is to a query string, using BM25 (Best Matching 25, a classic full-text search scoring function, which scores documents higher when they contain more of the query's terms, especially rare ones).\n",
             "prefixItems": [
               {
                 "type": "string",
@@ -3377,6 +3599,7 @@
           },
           {
             "type": "array",
+            "description": "Rank by how relevant an attribute is to a list of query tokens, using BM25 (Best Matching 25, a classic full-text search scoring function, which scores documents higher when they contain more of the query's terms, especially rare ones).\n",
             "prefixItems": [
               {
                 "type": "string",
@@ -3400,6 +3623,7 @@
           },
           {
             "type": "array",
+            "description": "Rank by how relevant an attribute is to a query string, using BM25 (Best Matching 25, a classic full-text search scoring function, which scores documents higher when they contain more of the query's terms, especially rare ones), with additional parameters.\n",
             "prefixItems": [
               {
                 "type": "string",
@@ -3424,6 +3648,7 @@
           },
           {
             "type": "array",
+            "description": "Rank by how relevant an attribute is to a list of query tokens, using BM25 (Best Matching 25, a classic full-text search scoring function, which scores documents higher when they contain more of the query's terms, especially rare ones), with additional parameters.\n",
             "prefixItems": [
               {
                 "type": "string",
@@ -3451,6 +3676,7 @@
           },
           {
             "type": "array",
+            "description": "Sum the scores of the subqueries.",
             "prefixItems": [
               {
                 "const": "Sum"
@@ -3460,13 +3686,15 @@
                 "items": {
                   "$ref": "#/components/schemas/RankByText"
                 },
-                "title": "subqueries"
+                "title": "subqueries",
+                "description": "The subqueries whose scores to sum."
               }
             ],
             "additionalItems": false
           },
           {
             "type": "array",
+            "description": "Use the highest score of the subqueries.",
             "prefixItems": [
               {
                 "const": "Max"
@@ -3476,13 +3704,15 @@
                 "items": {
                   "$ref": "#/components/schemas/RankByText"
                 },
-                "title": "subqueries"
+                "title": "subqueries",
+                "description": "The subqueries whose highest score to use."
               }
             ],
             "additionalItems": false
           },
           {
             "type": "array",
+            "description": "Multiply a subquery's score by a non-negative weight, e.g. to boost one attribute over others.\n",
             "prefixItems": [
               {
                 "const": "Product"
@@ -3494,20 +3724,23 @@
               },
               {
                 "$ref": "#/components/schemas/RankByText",
-                "title": "subquery"
+                "title": "subquery",
+                "description": "The subquery whose score to multiply."
               }
             ],
             "additionalItems": false
           },
           {
             "type": "array",
+            "description": "Multiply a subquery's score by a non-negative weight, e.g. to boost one attribute over others.\n",
             "prefixItems": [
               {
                 "const": "Product"
               },
               {
                 "$ref": "#/components/schemas/RankByText",
-                "title": "subquery"
+                "title": "subquery",
+                "description": "The subquery whose score to multiply."
               },
               {
                 "type": "number",
@@ -3519,10 +3752,12 @@
             "x-turbopuffer-variant-drop-on-conflict": true
           },
           {
-            "$ref": "#/components/schemas/Filter"
+            "$ref": "#/components/schemas/Filter",
+            "description": "Score documents that match a filter 1, and other documents 0, e.g. to boost documents that match some criteria.\n"
           },
           {
             "type": "array",
+            "description": "Use the value of a numeric attribute as the score. Attributes of signed types, like `int` and `float`, must be wrapped in `Max` or `Saturate`, since scores can't be negative.\n",
             "prefixItems": [
               {
                 "const": "Attribute"
@@ -3530,20 +3765,22 @@
               {
                 "type": "string",
                 "title": "attr",
-                "description": "the name of the attribute to rank by"
+                "description": "The name of the attribute to rank by."
               }
             ],
             "additionalItems": false
           },
           {
             "type": "array",
+            "description": "Map a non-negative score into `[0, 1)` with `x^exponent / (x^exponent + midpoint^exponent)`, e.g. to combine an attribute's value with scores from BM25 (Best Matching 25, a classic full-text search scoring function, which scores documents higher when they contain more of the query's terms, especially rare ones).\n",
             "prefixItems": [
               {
                 "const": "Saturate"
               },
               {
                 "$ref": "#/components/schemas/RankByText",
-                "title": "subquery"
+                "title": "subquery",
+                "description": "The subquery whose score to saturate."
               },
               {
                 "$ref": "#/components/schemas/SaturateParams",
@@ -3554,13 +3791,15 @@
           },
           {
             "type": "array",
+            "description": "Map a non-negative score into `(0, 1]` with `midpoint^exponent / (x^exponent + midpoint^exponent)`, the inverse of `Saturate`, e.g. for an attribute whose higher values make documents less relevant.\n",
             "prefixItems": [
               {
                 "const": "Decay"
               },
               {
                 "$ref": "#/components/schemas/RankByText",
-                "title": "subquery"
+                "title": "subquery",
+                "description": "The subquery whose score to decay."
               },
               {
                 "$ref": "#/components/schemas/DecayParams",
@@ -3571,17 +3810,20 @@
           },
           {
             "type": "array",
+            "description": "The distance between a subquery's value and an origin, e.g. to boost recent documents by passing the distance from now to `Decay`.\n",
             "prefixItems": [
               {
                 "const": "Dist"
               },
               {
                 "$ref": "#/components/schemas/RankByText",
-                "title": "subquery"
+                "title": "subquery",
+                "description": "The subquery whose distance from `origin` to compute, e.g. an `Attribute`.\n"
               },
               {
                 "x-stainless-any": true,
-                "title": "origin"
+                "title": "origin",
+                "description": "The value to compute the distance from, e.g. a timestamp."
               }
             ],
             "additionalItems": false
@@ -3602,6 +3844,7 @@
       },
       "RankByAttribute": {
         "type": "array",
+        "description": "Order documents by the value of an attribute, like SQL's `ORDER BY`.",
         "prefixItems": [
           {
             "type": "string",
@@ -3610,7 +3853,8 @@
           },
           {
             "$ref": "#/components/schemas/RankByAttributeOrder",
-            "title": "order"
+            "title": "order",
+            "description": "The direction to order in."
           }
         ],
         "additionalItems": false
@@ -3623,6 +3867,7 @@
         "description": "Order by multiple attributes. Results are sorted by the first attribute, then by the second attribute for ties, and so on.\n"
       },
       "RankBy": {
+        "description": "How to rank documents: by vector distance, full-text search relevance, or the value of an attribute.\n",
         "anyOf": [
           {
             "$ref": "#/components/schemas/RankByAnn"
@@ -3662,6 +3907,7 @@
         "properties": {
           "rank_constant": {
             "type": "integer",
+            "minimum": 1,
             "description": "RRF rank constant (`k`). Must be greater than zero. Defaults to `60`.\n"
           },
           "weights": {
@@ -3676,8 +3922,32 @@
         },
         "additionalProperties": false
       },
+      "RerankModelParams": {
+        "description": "Rerank retrieved candidates with a model.",
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string",
+            "description": "Which reranking model to use."
+          },
+          "attribute": {
+            "type": "string",
+            "description": "The string attribute to score. Must be included in `include_attributes` in every query.\n"
+          },
+          "query": {
+            "type": "string",
+            "description": "The query text to score each document against."
+          }
+        },
+        "required": [
+          "model",
+          "attribute",
+          "query"
+        ],
+        "additionalProperties": false
+      },
       "RerankBy": {
-        "description": "Configuration for combining the rows returned by a multi-query into a single ranked list.\n",
+        "description": "Configuration for combining the rows returned by a multi-query into a single ranked list, using RRF or a reranking model.\n",
         "anyOf": [
           {
             "type": "array",
@@ -3702,6 +3972,10 @@
             ],
             "additionalItems": false,
             "x-turbopuffer-variant-name": "RrfWithParams"
+          },
+          {
+            "$ref": "#/components/schemas/RerankModelParams",
+            "x-turbopuffer-variant-name": "Model"
           }
         ]
       },
@@ -3723,7 +3997,8 @@
               "type": "number",
               "x-turbopuffer-width": 32
             },
-            "title": "value"
+            "title": "value",
+            "description": "The query vector."
           }
         ],
         "additionalItems": false
@@ -3775,6 +4050,7 @@
           },
           "fragment_limit": {
             "type": "integer",
+            "minimum": 0,
             "description": "The maximum number of fragments to return. Defaults to `3`."
           },
           "include_offsets": {
@@ -3830,7 +4106,8 @@
             "description": "The `[start, end]` offset of this fragment within the original attribute value, in the units requested by `include_offsets`. Omitted if `include_offsets` was not set.\n",
             "type": "array",
             "items": {
-              "type": "integer"
+              "type": "integer",
+              "minimum": 0
             },
             "minItems": 2,
             "maxItems": 2
@@ -3841,7 +4118,8 @@
             "items": {
               "type": "array",
               "items": {
-                "type": "integer"
+                "type": "integer",
+                "minimum": 0
               },
               "minItems": 2,
               "maxItems": 2
@@ -3849,7 +4127,8 @@
           },
           "array_index": {
             "description": "The index into the array, if the highlighted attribute is an array of strings. Omitted for non-array attributes.\n",
-            "type": "integer"
+            "type": "integer",
+            "minimum": 0
           }
         },
         "required": [

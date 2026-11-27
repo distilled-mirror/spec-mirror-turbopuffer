@@ -7,6 +7,8 @@
 
 > In production: 1T+ documents, 100k+ queries/s, 10M+ writes/s.
 
+- [Pricing](https://turbopuffer.com/pricing.md): Plan minimums, usage rates, discounts, and billing rules
+
 - [Introduction](https://turbopuffer.com/docs/index.md): What turbopuffer is and how it works
 - [Quickstart](https://turbopuffer.com/docs/quickstart.md): Get started with the turbopuffer API using code examples
 - [Roadmap & Changelog](https://turbopuffer.com/docs/roadmap.md): Upcoming features and detailed changelog
@@ -22,11 +24,12 @@
 - [Branching](https://turbopuffer.com/docs/branching.md): Instantly clone namespaces with copy-on-write branching
 - [Sharding](https://turbopuffer.com/docs/sharding.md): Scale a single namespace beyond one index by partitioning across shards
 - [Embedding](https://turbopuffer.com/docs/embedding.md): Embed documents and queries
+- [Reranking](https://turbopuffer.com/docs/reranking.md): Rerank search results with managed models
 - [Pinning](https://turbopuffer.com/docs/pinning.md): Reserved compute and disk for predictable cost and performance at sustained high QPS
 
 ## Production
 
-- [Security](https://turbopuffer.com/docs/security.md): Compliance (SOC 2, HIPAA), encryption, and deployment options
+- [Security](https://turbopuffer.com/docs/security.md): Compliance (SOC 2, BAA), encryption, and deployment options
 - [Encryption](https://turbopuffer.com/docs/encryption.md)
 - [Private Networking](https://turbopuffer.com/docs/private-networking.md): Configure private connections via AWS PrivateLink or GCP PSC
 - [Audit Logs](https://turbopuffer.com/docs/audit-logs.md)
@@ -43,6 +46,16 @@
 - [Permissions](https://turbopuffer.com/docs/permissions.md): Manage document-level access and permissions
 - [Ingestion](https://turbopuffer.com/docs/ingestion.md): Learn how to optimize data ingestion into turbopuffer
 
+## BYOC
+
+- [Overview](https://turbopuffer.com/docs/byoc.md): Run turbopuffer in your own AWS, GCP, or Azure account, operated by the turbopuffer team
+- [Requirements](https://turbopuffer.com/docs/byoc/requirements.md): Cloud account, Kubernetes, and instance type requirements for turbopuffer BYOC
+- [Sizing](https://turbopuffer.com/docs/byoc/sizing.md): Choose query and index node counts for a BYOC cluster and know when to scale
+- [Standard Setup](https://turbopuffer.com/docs/byoc/standard.md): Step-by-step runlist for deploying a Standard BYOC cluster with the BYOC kit
+- [Managed Setup](https://turbopuffer.com/docs/byoc/managed.md): Step-by-step runlist for deploying a Managed BYOC cluster that turbopuffer builds and operates
+- [Configuration](https://turbopuffer.com/docs/byoc/configuration.md): Bucket per customer, CMEK, maintenance windows, and BYOC settings
+- [Operations](https://turbopuffer.com/docs/byoc/operations.md): Monitoring, scaling, upgrades, control plane operations, and API keys for BYOC clusters
+
 ## API
 
 - [Overview](https://turbopuffer.com/docs/api-overview.md): Overview of the API
@@ -54,6 +67,3 @@
 - [List namespaces](https://turbopuffer.com/docs/namespaces.md): Learn how to fetch a list namespaces
 - [Delete namespace](https://turbopuffer.com/docs/delete-namespace.md): Learn how to delete a namespace
 - [Recall](https://turbopuffer.com/docs/recall.md): Learn how to evaluate recall performance
-
-## Optional
-

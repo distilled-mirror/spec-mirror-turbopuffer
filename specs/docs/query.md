@@ -16,7 +16,7 @@ ordered or highest-ranked documents that match the query's filters.
 turbopuffer supports the following types of queries:
 
   * [Vector search](#vector-search): find the documents closest to a query vector using approximate nearest neighbor (ANN)
-  * [kNN (exact search)](#knn-exact-search): find the exact nearest neighbors over a filtered subset
+  * [kNN (exact search)](#knn-exact-search): find the exact nearest neighbors
   * [Late-interaction](#late-interaction): rank documents with multi-vector (ColBERT-style) models
   * [Full-text search](#full-text-search): find documents with the highest
     [BM25 score](https://en.wikipedia.org/wiki/Okapi_BM25), a classic text search algorithm
@@ -38,7 +38,7 @@ required unless aggregate_by is set
 How to rank the documents in the namespace. Supported ranking functions:
 
   * [ANN](#vector-search) ("approximate nearest neighbor")
-  * [kNN](#knn-exact-search) ("exact nearest neighbor", requires filters)
+  * [kNN](#knn-exact-search) ("exact nearest neighbor")
   * [BM25](#full-text-search) (combine with [Sum](#fts-operators), [Max](#fts-operators))
   * [SparseKNN](#sparse-vector-search) (sparse vector search)
   * [Order by attribute](#ordering-by-attributes)
@@ -4005,7 +4005,7 @@ us](/contact) to enable late interaction for your organization.
 Late-interaction models such as [ColBERT](https://arxiv.org/abs/2004.12832) represent a document (and a query) as a *set* of vectors (one per token), rather than a single dense vector.
 Searches compare every query token against every document token, which preserves fine-grained token interactions that are lost when multiple tokens are compressed into a single vector.
 
-To use late interaction, store the per-token vectors in a vector array attribute (`[][N]f32`) and enable the :
+To use late interaction, store the per-token vectors in a vector array attribute (`[][N]f32`) and enable the late interaction index[^tooltip-1]:
 
 ```json
 "schema": {
@@ -5091,10 +5091,6 @@ from the query vector to every document matching the filters. Because kNN comput
 distances to all matching documents, latency scales linearly with the number of
 documents matching the filters and can be significantly higher than ANN queries.
 
-**Requirements:**
-- kNN queries **require filters** to be specified to bound the search space
-- Without filters, use `ANN` which leverages the vector index for fast approximate search
-
 **When to use kNN vs ANN:**
 - Use `ANN` (default) for large-scale search where slight approximation is acceptable and speed matters
 - Use `kNN` when you need guaranteed exact results over a filtered subset of your data
@@ -5367,6 +5363,8 @@ const result = await ns.query({
 console.log(result.rows);
 ```
 <!-- /multilang -->
+
+[^tooltip-1]: To accelerate late-interaction search we build a special vector index that identifies high-quality candidate documents, which we then rescore using late interaction. See the [MUVERA paper](https://arxiv.org/abs/2405.19504) for details.
 
 
 ---

@@ -668,7 +668,7 @@ more efficient on both the client and server.
 
 Elements of a vector attribute must have the same number of dimensions.
 
-A namespace can currently be created with up to  vector columns. The number of vector columns cannot be changed after namespace creation.
+A namespace can currently be created with up to 8 vector columns. The number of vector columns cannot be changed after namespace creation.
 
 To use `f16` or `i8` vectors within the database, the relevant vector attribute must be [explicitly
 specified in the schema](/docs/write#param-type) with an `f16` or `i8` type (e.g. `[512]f16` or `[512]i8`) when first creating the
@@ -1047,7 +1047,7 @@ the write payload. Other types, such as `uint`, `uuid`, or `bytes` must be set e
 values](/docs/write#configuring-the-schema) for an example.
 
 `bytes` holds arbitrary binary data. Subject to the maximum attribute
-size limit of  per value and does not support indexing or filtering of any kind (automatically receives the [non-filterable attribute discount](/docs/write#param-filterable)).
+size limit of 8 MiB per value and does not support indexing or filtering of any kind (automatically receives the [non-filterable attribute discount](/docs/write#param-filterable)).
 Values are passed and returned as base64-encoded strings, but stored and billed at their decoded size.
 
 `datetime` values should be provided as an ISO 8601 formatted string with a

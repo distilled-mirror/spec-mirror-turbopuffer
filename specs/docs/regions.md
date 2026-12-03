@@ -6,8 +6,8 @@ GCP and Azure ([BYOC](/docs/byoc)). We can spin up dedicated or BYOC clusters in
 hours upon request, [contact us](/contact). We will continue to expand public
 regions with demand.
 
-**`gcp-us-central1` is compute-constrained.** Please choose another region for
-new workloads, or [contact us](/contact) if you need to run there.
+**Important:** `gcp-us-central1` is compute-constrained. Please choose another region for new
+workloads, or [contact us](/contact) if you need to run there.
 
 <!-- multilang -->
 ```bash

@@ -350,7 +350,7 @@ The function used to calculate vector similarity. Possible values are `cosine_di
 
 `euclidean_squared` is defined as `sum((x - y)^2)`. Lower is better.
 
-**NOTE:** This distance metric will apply to all vector columns configured for this namespace.
+**Note:** This distance metric will apply to all vector columns configured for this namespace.
 
 ---
 
@@ -1202,9 +1202,9 @@ Other index settings changes, attribute type changes, and attribute deletions
 currently cannot be done in-place. Consider [exporting](/docs/export) documents
 and upserting into a new namespace if you require a schema change.
 
-    After enabling the `filterable`, `full_text_search`, `regex`, `glob`, or `fuzzy` setting for an existing attribute, the index needs time to build before queries that depend on the index can be executed. turbopuffer will respond with HTTP status 409 to queries that depend on an index that is not yet built.
+**Important:** After enabling the `filterable`, `full_text_search`, `regex`, `glob`, or `fuzzy` setting for an existing attribute, the index needs time to build before queries that depend on the index can be executed. turbopuffer will respond with HTTP status 409 to queries that depend on an index that is not yet built.
 
-    Changing full-text search parameters also requires that the index be rebuilt. turbopuffer will do this automatically in the background, during which time queries will continue returning results using the previous full-text search settings.
+Changing full-text search parameters also requires that the index be rebuilt. turbopuffer will do this automatically in the background, during which time queries will continue returning results using the previous full-text search settings.
 
 ### Billing
 

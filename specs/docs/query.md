@@ -1688,7 +1688,7 @@ If you expect more than `limit.total` results, see [Pagination](#pagination).
 
 ### Aggregations
 
-Aggregations are unoptimized on turbopuffer v2, and we do not recommend using them for latency sensitive workloads on namespaces that exceed 1M documents in size. If your aggregation queries are taking too long, ask us about upgrading your namespaces to [turbopuffer v3](/v3) (beta).
+**Important:** Aggregations are unoptimized on turbopuffer v2, and we do not recommend using them for latency sensitive workloads on namespaces that exceed 1M documents in size. If your aggregation queries are taking too long, ask us about upgrading your namespaces to [turbopuffer v3](/v3) (beta).
 
 You can aggregate attribute values across all documents in the namespace that
 match the query's filters using the [aggregate_by
@@ -1914,8 +1914,6 @@ console.log(result.aggregations!.my_cool_sum, result.aggregations!.my_cool_count
 Up to 8 aggregations can be computed in a single query.
 
 ### Group by
-
-Aggregations are unoptimized on turbopuffer v2, and we do not recommend using them for latency sensitive workloads on namespaces that exceed 1M documents in size. If your aggregation queries are taking too long, ask us about upgrading your namespaces to [turbopuffer v3](/v3) (beta).
 
 When [aggregating](#param-aggregate_by), you can use the
 [group_by](#param-group_by) parameter to group results by one or more
@@ -3943,7 +3941,9 @@ Regular expression match against `string` attribute values. Requires the [regex 
 ]
 ```
 
-  **Warning:** Doesn't support certain advanced features (e.g. look-around, backreferences). Like [Glob](#param-Glob), uses a trigram index to narrow down candidates, so patterns with longer literal substrings perform best. Patterns without literals (e.g. `[a-z]+`) require exhaustive evaluation. See [performance](/docs/performance) for more.
+  Doesn't support certain advanced features (e.g. look-around, backreferences). Like [Glob](#param-Glob), uses a trigram index to narrow down candidates.
+
+**Tip:** Use patterns with longer literal substrings: they perform best. Patterns without literals (e.g. `[a-z]+`) require exhaustive evaluation. See [performance](/docs/performance) for more.
 
 ---
 **Fuzzy** string
@@ -3999,7 +3999,7 @@ Matches documents that contain any of the tokens present in the filter input str
 
 ### Late interaction
 
-Late-interaction (multi-vector) search is in private beta. [Contact
+**Note:** Late-interaction (multi-vector) search is in private beta. [Contact
 us](/contact) to enable late interaction for your organization.
 
 Late-interaction models such as [ColBERT](https://arxiv.org/abs/2004.12832) represent a document (and a query) as a *set* of vectors (one per token), rather than a single dense vector.

@@ -1,4 +1,4 @@
-# API Overview
+# API overview
 
 ## Authentication
 

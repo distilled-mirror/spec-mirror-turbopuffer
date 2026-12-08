@@ -1,6 +1,6 @@
 # Metadata
 
-## View Metadata
+## View metadata
 
 GET /v1/namespaces/:namespace/metadata
 
@@ -13,7 +13,7 @@ Returns metadata about a namespace.
 
 **schema** object
 
-See the [schema documentation](/docs/write#schema).
+See the [schema documentation](/docs/schema).
 
 ---
 
@@ -356,7 +356,7 @@ This request is billed as a query that returns zero rows.
 
 ---
 
-## Change Metadata
+## Change metadata
 
 PATCH /v1/namespaces/:namespace/metadata
 

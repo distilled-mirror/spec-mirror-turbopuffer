@@ -11,7 +11,7 @@
 
 - [Introduction](https://turbopuffer.com/docs/index.md): What turbopuffer is and how it works
 - [Quickstart](https://turbopuffer.com/docs/quickstart.md): Get started with the turbopuffer API using code examples
-- [Roadmap & Changelog](https://turbopuffer.com/docs/roadmap.md): Upcoming features and detailed changelog
+- [Roadmap & changelog](https://turbopuffer.com/docs/roadmap.md): Upcoming features and detailed changelog
 
 ## Database
 
@@ -21,40 +21,47 @@
 - [Guarantees](https://turbopuffer.com/docs/guarantees.md): Guarantees of turbopuffer's architecture
 - [Tradeoffs](https://turbopuffer.com/docs/tradeoffs.md): Tradeoffs of turbopuffer's architecture
 - [Limits](https://turbopuffer.com/docs/limits.md): Current limits for turbopuffer.
+- [Schema](https://turbopuffer.com/docs/schema.md): Attribute types, vector columns and indexing settings for a namespace, and how to change them
 - [Branching](https://turbopuffer.com/docs/branching.md): Instantly clone namespaces with copy-on-write branching
 - [Sharding](https://turbopuffer.com/docs/sharding.md): Scale a single namespace beyond one index by partitioning across shards
 - [Embedding](https://turbopuffer.com/docs/embedding.md): Embed documents and queries
-- [Reranking](https://turbopuffer.com/docs/reranking.md): Rerank search results with managed models
 - [Pinning](https://turbopuffer.com/docs/pinning.md): Reserved compute and disk for predictable cost and performance at sustained high QPS
 
 ## Production
 
 - [Security](https://turbopuffer.com/docs/security.md): Compliance (SOC 2, BAA), encryption, and deployment options
 - [Encryption](https://turbopuffer.com/docs/encryption.md)
-- [Private Networking](https://turbopuffer.com/docs/private-networking.md): Configure private connections via AWS PrivateLink or GCP PSC
-- [Audit Logs](https://turbopuffer.com/docs/audit-logs.md)
+- [Private networking](https://turbopuffer.com/docs/private-networking.md): Configure private connections via AWS PrivateLink or GCP PSC
+- [Audit logs](https://turbopuffer.com/docs/audit-logs.md)
 - [Backups](https://turbopuffer.com/docs/backups.md): Back up namespaces across turbopuffer regions
 - [Performance](https://turbopuffer.com/docs/performance.md): Learn how to improve the performance of your application
 
+## Search
+
+- [Vector search](https://turbopuffer.com/docs/vector.md): Perform vector similarity search with filtering
+- [Full-text search](https://turbopuffer.com/docs/fts.md): Search string attributes by keyword with BM25 ranking, phrase and prefix matching, fuzzy matching and highlighting
+- [Filtering](https://turbopuffer.com/docs/filtering.md): Narrow query results with exact conditions on attributes: equality, ranges, arrays, glob patterns, regular expressions, fuzzy matches, and token matches
+- [Hybrid search](https://turbopuffer.com/docs/hybrid.md): Combine vector and BM25 search with rank fusion
+- [Reranking](https://turbopuffer.com/docs/reranking.md): Rerank search results with managed models
+
 ## Guides
 
-- [Vector Search](https://turbopuffer.com/docs/vector.md): Perform vector similarity search with filtering
-- [Full-Text Search](https://turbopuffer.com/docs/fts.md): Learn how to configure and use full-text search
-- [Hybrid Search](https://turbopuffer.com/docs/hybrid.md): Combine vector and BM25 search with rank fusion
+- [Ingestion](https://turbopuffer.com/docs/ingestion.md): Learn how to optimize data ingestion into turbopuffer
 - [Chunking](https://turbopuffer.com/docs/chunking.md): Chunking strategies to improve recall for text and vector search
 - [Testing](https://turbopuffer.com/docs/testing.md): Test with isolated per-test namespaces
 - [Permissions](https://turbopuffer.com/docs/permissions.md): Manage document-level access and permissions
-- [Ingestion](https://turbopuffer.com/docs/ingestion.md): Learn how to optimize data ingestion into turbopuffer
 
 ## BYOC
 
 - [Overview](https://turbopuffer.com/docs/byoc.md): Run turbopuffer in your own AWS, GCP, or Azure account, operated by the turbopuffer team
 - [Requirements](https://turbopuffer.com/docs/byoc/requirements.md): Cloud account, Kubernetes, and instance type requirements for turbopuffer BYOC
 - [Sizing](https://turbopuffer.com/docs/byoc/sizing.md): Choose query and index node counts for a BYOC cluster and know when to scale
-- [Standard Setup](https://turbopuffer.com/docs/byoc/standard.md): Step-by-step runlist for deploying a Standard BYOC cluster with the BYOC kit
-- [Managed Setup](https://turbopuffer.com/docs/byoc/managed.md): Step-by-step runlist for deploying a Managed BYOC cluster that turbopuffer builds and operates
+- [Standard setup](https://turbopuffer.com/docs/byoc/standard.md): Step-by-step runlist for deploying a Standard BYOC cluster with the BYOC kit
+- [Managed setup](https://turbopuffer.com/docs/byoc/managed.md): Step-by-step runlist for deploying a Managed BYOC cluster that turbopuffer builds and operates
 - [Configuration](https://turbopuffer.com/docs/byoc/configuration.md): Bucket per customer, CMEK, maintenance windows, and BYOC settings
 - [Operations](https://turbopuffer.com/docs/byoc/operations.md): Monitoring, scaling, upgrades, control plane operations, and API keys for BYOC clusters
+- [Pinning](https://turbopuffer.com/docs/byoc/pinning.md): Reserve dedicated query nodes for a namespace on a BYOC cluster
+- [Embeddings](https://turbopuffer.com/docs/byoc/embeddings.md): Use native embeddings on a BYOC cluster with a provider you run or hold an API key for
 
 ## API
 

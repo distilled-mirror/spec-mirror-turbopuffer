@@ -127,7 +127,7 @@ const ns = tpuf.namespace(`region-example-ts`);
 
 To move data between regions, use [`copy_from_namespace`](/docs/write#param-copy_from_namespace) with a cross-region source. For granular control, use the [export](/docs/export) and [write](/docs/write) APIs with a client for each region.
 
-## Cross-Cloud Latency
+## Cross-cloud latency
 
 Since response times for vector search are typically above 10ms, the
 contribution of cross-cloud latency is generally acceptable. Traffic within a
@@ -135,7 +135,7 @@ cloud provider's region is lower latency (\< 1ms) than cross-cloud traffic
 (1-10ms), even if the providers are geographically close. For larger
 customers, cross-cloud interconnects can be set up to reduce network latency.
 
-## Cross-Cloud Egress Fees
+## Cross-cloud egress fees
 
 A common misconception is that as long as your vendor is in the same Cloud as
 you (e.g. AWS ↔️ AWS), you will be charged lower networking fees. This is generally not the case,
@@ -153,7 +153,7 @@ to \$0.01/GB. Unless you're transferring tens of billions of vectors per month,
 this is unlikely to have a large effect on your bill (1B vectors = 6TB would be
 \$600 of egress, not a significant issue).
 
-## All Regions
+## All regions
 
 | Region | URL | Location |
 | --- | --- | --- |

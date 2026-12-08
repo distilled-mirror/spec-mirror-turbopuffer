@@ -37,7 +37,7 @@ turbopuffer supports the following types of writes:
 **upsert_rows** array
 
 Upserts documents in a row-based format. Each row is an object with an `id` document ID,
-and any number of other [attribute](#attributes) fields.
+and any number of other [attribute](/docs/schema#attributes) fields.
 
 Existing documents with matching IDs are overwritten entirely. Use [patch_rows](#param-patch_rows) to
 update only specific attributes.
@@ -72,7 +72,7 @@ Existing documents with matching IDs are overwritten entirely. Use [patch_column
 update only specific attributes.
 
 The `id` key is required, and must contain an array of document IDs. All vector attribute columns are required if
-the namespace has vector indexes. Other keys will be stored as [attributes](#attributes).
+the namespace has vector indexes. turbopuffer stores other keys as [attributes](/docs/schema#attributes).
 
 Each column must be the same length. When a document doesn't have a value for a
 given column, pass `null`.
@@ -94,7 +94,11 @@ Patches documents in a row-based format. Identical to
 [`upsert_rows`](#param-upsert_rows), but instead of overwriting entire
 documents, only the specified keys are written.
 
-Vector attributes currently cannot be patched. You currently need to retrieve and upsert the entire document.
+You can't patch vector attributes or [embedding sources](/docs/embedding)
+(attributes with `embed` set). Retrieve and upsert the full document with your
+changes. To have turbopuffer generate a new vector from the updated source text,
+leave the target vector out of the upsert. If you set the source to `null` or an
+empty string, include the target vector or the write fails.
 
 Any patches to IDs that don't already exist in the namespace will be ignored;
 patches will not create any missing documents.
@@ -125,7 +129,11 @@ Patches documents in a column-based format. Identical to
 [`upsert_columns`](#param-upsert_columns), but instead of overwriting entire
 documents, only the specified keys are written.
 
-Vector attributes currently cannot be patched. You currently need to retrieve and upsert the entire document.
+You can't patch vector attributes or [embedding sources](/docs/embedding)
+(attributes with `embed` set). Retrieve and upsert the full documents with your
+changes. In `upsert_columns`, set the target vector to `null` only for rows with
+non-empty source text whose vectors you want to regenerate. Supply vectors for
+the other rows.
 
 Any patches to IDs that don't already exist in the namespace will be ignored;
 patches will not create any missing documents.
@@ -251,7 +259,11 @@ It accepts an object with two fields:
 
 If `patch_by_filter` is used in the same request as other write operations, it is applied after `delete_by_filter` but before any other write operations.
 
-Vector attributes currently cannot be patched. You currently need to retrieve and upsert the entire document.
+You can't patch vector attributes or [embedding sources](/docs/embedding)
+(attributes with `embed` set). Retrieve and upsert the full document with your
+changes. To have turbopuffer generate a new vector from the updated source text,
+leave the target vector out of the upsert. If you set the source to `null` or an
+empty string, include the target vector or the write fails.
 
 Example:
 ```json
@@ -473,7 +485,7 @@ Example (create an empty namespace):
 
 **schema** object
 
-By default, the schema is inferred from the passed data. See [Schema](#schema) below.
+By default, turbopuffer infers the schema from the data you write. See [Schema](/docs/schema) for every type and setting.
 
 There are cases where you want to manually specify the schema because
 turbopuffer can't automatically infer it. For example, to specify UUID types,
@@ -639,578 +651,6 @@ The performance metrics for the write. The object currently contains the followi
 * `server_total_ms` (uint): request time measured on the server, in milliseconds
 * `embedding_tokens` (uint): the number of tokens embedded, only set when using a [native embedding model](/docs/embedding)
 * `embedding_ms` (uint): time spent embedding text, in milliseconds, only set when using a [native embedding model](/docs/embedding)
-
-## Attributes
-
-Documents are composed of attributes. All documents must have a unique `id` attribute. Attribute names
-can be up to 128 characters in length and must not start with a `$` character.
-
-By default, attributes are indexed and thus queries can [filter](/docs/query#filtering) or
-[sort](/docs/query#ordering-by-attributes) by them. To disable indexing for an attribute, set
-`filterable` to `false` in the [schema](/docs/write#param-filterable) for a 50% discount and
-improved indexing performance. The attribute can still be returned, but not used for filtering or sorting.
-
-Attributes must have consistent value types, and are nullable. The type is inferred from the first
-occurrence of the attribute. Certain non-inferrable types, e.g. `uuid` or `datetime`, must be
-specified in the [schema](/docs/write#schema).
-
-Some limits apply to attribute sizes and number of attribute names per
-namespace. See [Limits](/docs/limits).
-
-### Vectors
-
-Vectors are attributes with a vector type (`[N]f32`, `[N]f16`, or `[N]i8` where N is the number of dimensions), encoded as either a JSON array of numbers, or as a base64-encoded string.
-Attributes named `vector` will automatically be inferred as having vector types, additional vector columns must be explicitly declared in the [schema](/docs/write#schema).
-
-If using the base64 encoding, the vector must be serialized in little-endian
-float32 binary format, then base64-encoded. The base64 string encoding can be
-more efficient on both the client and server.
-
-Elements of a vector attribute must have the same number of dimensions.
-
-A namespace can currently be created with up to 8 vector columns. The number of vector columns cannot be changed after namespace creation.
-
-To use `f16` or `i8` vectors within the database, the relevant vector attribute must be [explicitly
-specified in the schema](/docs/write#param-type) with an `f16` or `i8` type (e.g. `[512]f16` or `[512]i8`) when first creating the
-namespace. This does not affect the base64 vector encoding in the API, which
-always uses a little-endian float32 binary format, regardless of the schema's element type.
-
-Vector attributes require an ANN index, configured via the [`ann` schema parameter](/docs/write#param-ann).
-
-#### Multiple vector columns
-
-A namespace can have multiple vector columns, each with independent dimensions and types. Vector columns must be declared in the schema and are fixed at namespace creation time.
-
-**Pricing:** Each vector column has its own ANN index. Filterable attributes are indexed per ANN index, so their write and storage costs scale with the number of vector columns. Non-filterable attributes are stored once regardless of the number of vector columns. See [attribute billing](/pricing#faq-attribute-billing) for details.
-
-<!-- multilang -->
-```bash
-# choose best region: https://turbopuffer.com/docs/regions
-curl https://gcp-us-central1.turbopuffer.com/v2/namespaces/write-multivec-example-curl \
-  -X POST --fail-with-body \
-  -H "Authorization: Bearer $TURBOPUFFER_API_KEY" \
-  -H 'Content-Type: application/json' \
-  -d '{
-  "upsert_rows": [
-    {"id": 1, "title_embedding": [0.1, 0.2, 0.3], "image_embedding": [0.4, 0.5], "title": "hello world"},
-    {"id": 2, "title_embedding": [0.4, 0.5, 0.6], "image_embedding": [0.7, 0.8], "title": "goodbye world"}
-  ],
-  "distance_metric": "cosine_distance",
-  "schema": {
-    "title_embedding": {"type": "[3]f32", "ann": true},
-    "image_embedding": {"type": "[2]f16", "ann": true}
-  }
-}'
-```
-```cs
-// dotnet add package Turbopuffer
-using System;
-using System.Collections.Generic;
-using Turbopuffer;
-using Turbopuffer.Models.Namespaces;
-
-using var tpuf = new TurbopufferClient
-{
-    // Pick the right region: https://turbopuffer.com/docs/regions
-    Region = "gcp-us-central1",
-};
-
-var ns = tpuf.Namespace("write-multivec-example-csharp");
-
-await ns.Write(
-    new NamespaceWriteParams
-    {
-        UpsertRows =
-        [
-            new Row()
-                .Set("id", 1)
-                .Set("title_embedding", new[] { 0.1f, 0.2f, 0.3f })
-                .Set("image_embedding", new[] { 0.4f, 0.5f })
-                .Set("title", "hello world"),
-            new Row()
-                .Set("id", 2)
-                .Set("title_embedding", new[] { 0.4f, 0.5f, 0.6f })
-                .Set("image_embedding", new[] { 0.7f, 0.8f })
-                .Set("title", "goodbye world"),
-        ],
-        DistanceMetric = DistanceMetric.CosineDistance,
-        Schema = new Dictionary<string, AttributeSchemaConfig>
-        {
-            ["title_embedding"] = new AttributeSchemaConfig { Type = "[3]f32", Ann = true },
-            ["image_embedding"] = new AttributeSchemaConfig { Type = "[2]f16", Ann = true },
-        },
-    }
-);
-```
-```go
-package main
-
-import (
-	"context"
-	"os"
-
-	"github.com/turbopuffer/turbopuffer-go/v2"
-	"github.com/turbopuffer/turbopuffer-go/v2/option"
-	"github.com/turbopuffer/turbopuffer-go/v2/packages/param"
-)
-
-func main() {
-	ctx := context.Background()
-	tpuf := turbopuffer.NewClient(
-		option.WithRegion("gcp-us-central1"), // choose best region: https://turbopuffer.com/docs/regions
-	)
-
-	ns := tpuf.Namespace("write-multivec-example-go")
-
-	_, err := ns.Write(
-		ctx,
-		turbopuffer.NamespaceWriteParams{
-			UpsertRows: []turbopuffer.RowParam{
-				{
-					"id":              1,
-					"title_embedding": []float32{0.1, 0.2, 0.3},
-					"image_embedding": []float32{0.4, 0.5},
-					"title":           "hello world",
-				},
-				{
-					"id":              2,
-					"title_embedding": []float32{0.4, 0.5, 0.6},
-					"image_embedding": []float32{0.7, 0.8},
-					"title":           "goodbye world",
-				},
-			},
-			DistanceMetric: turbopuffer.DistanceMetricCosineDistance,
-			Schema: map[string]turbopuffer.AttributeSchemaParam{
-				"title_embedding": {AttributeSchemaConfig: &turbopuffer.AttributeSchemaConfigParam{
-					Type: "[3]f32",
-					Ann:  param.Override[turbopuffer.AttributeSchemaConfigAnnParam](true),
-				}},
-				"image_embedding": {AttributeSchemaConfig: &turbopuffer.AttributeSchemaConfigParam{
-					Type: "[2]f16",
-					Ann:  param.Override[turbopuffer.AttributeSchemaConfigAnnParam](true),
-				}},
-			},
-		},
-	)
-	if err != nil {
-		panic(err)
-	}
-}
-```
-```java
-package com.turbopuffer.docs;
-
-import com.turbopuffer.client.okhttp.*;
-import com.turbopuffer.models.namespaces.*;
-import java.util.*;
-
-public class WriteMultivec {
-
-  public static void main(String[] args) {
-    var tpuf = TurbopufferOkHttpClient.builder()
-      .fromEnv()
-      .region("gcp-us-central1") // choose best region: https://turbopuffer.com/docs/regions
-      .build();
-
-    var ns = tpuf.namespace("write-multivec-example-java");
-
-    ns.write(
-      NamespaceWriteParams.builder()
-        .addUpsertRow(
-          Row.builder()
-            .put("id", 1)
-            .put("title_embedding", List.of(0.1f, 0.2f, 0.3f))
-            .put("image_embedding", List.of(0.4f, 0.5f))
-            .put("title", "hello world")
-            .build()
-        )
-        .addUpsertRow(
-          Row.builder()
-            .put("id", 2)
-            .put("title_embedding", List.of(0.4f, 0.5f, 0.6f))
-            .put("image_embedding", List.of(0.7f, 0.8f))
-            .put("title", "goodbye world")
-            .build()
-        )
-        .distanceMetric(DistanceMetric.COSINE_DISTANCE)
-        .schema(
-          Schema.builder()
-            .put(
-              "title_embedding",
-              AttributeSchemaConfig.builder().type("[3]f32").ann(true).build()
-            )
-            .put(
-              "image_embedding",
-              AttributeSchemaConfig.builder().type("[2]f16").ann(true).build()
-            )
-            .build()
-        )
-        .build()
-    );
-  }
-}
-```
-```python
-import turbopuffer
-
-tpuf = turbopuffer.Turbopuffer(
-    region='gcp-us-central1', # choose best region: https://turbopuffer.com/docs/regions
-)
-
-ns = tpuf.namespace(f'write-multivec-example-py')
-
-ns.write(
-    upsert_rows=[
-        {
-            'id': 1,
-            'title_embedding': [0.1, 0.2, 0.3],
-            'image_embedding': [0.4, 0.5],
-            'title': 'hello world',
-        },
-        {
-            'id': 2,
-            'title_embedding': [0.4, 0.5, 0.6],
-            'image_embedding': [0.7, 0.8],
-            'title': 'goodbye world',
-        },
-    ],
-    distance_metric='cosine_distance',
-    schema={
-        'title_embedding': {
-            'type': '[3]f32',
-            'ann': True,
-        },
-        'image_embedding': {
-            'type': '[2]f16',
-            'ann': True,
-        },
-    },
-)
-```
-```ruby
-require "turbopuffer"
-
-tpuf = Turbopuffer::Client.new(
-  region: "gcp-us-central1", # choose best region: https://turbopuffer.com/docs/regions
-)
-
-ns = tpuf.namespace("write-multivec-example-rb")
-
-ns.write(
-  upsert_rows: [
-    {
-      id: 1,
-      title_embedding: [0.1, 0.2, 0.3],
-      image_embedding: [0.4, 0.5],
-      title: "hello world",
-    },
-    {
-      id: 2,
-      title_embedding: [0.4, 0.5, 0.6],
-      image_embedding: [0.7, 0.8],
-      title: "goodbye world",
-    },
-  ],
-  distance_metric: "cosine_distance",
-  schema: {
-    title_embedding: {
-      type: "[3]f32",
-      ann: true,
-    },
-    image_embedding: {
-      type: "[2]f16",
-      ann: true,
-    },
-  },
-)
-```
-```rust
-use turbopuffer::Client;
-use turbopuffer::types::{AttributeSchemaConfig, DistanceMetric, Row};
-
-#[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    // The API key is read from TURBOPUFFER_API_KEY. Create one here: https://turbopuffer.com/dashboard
-    let client = Client::builder()
-        .region("gcp-us-central1") // choose best region: https://turbopuffer.com/docs/regions
-        .build()?;
-
-    let ns = client.namespace("write-multivec-example-rs");
-
-    ns.write()
-        .upsert_rows([
-            Row::new(1)
-                .insert("title_embedding", [0.1, 0.2, 0.3])
-                .insert("image_embedding", [0.4, 0.5])
-                .insert("title", "hello world"),
-            Row::new(2)
-                .insert("title_embedding", [0.4, 0.5, 0.6])
-                .insert("image_embedding", [0.7, 0.8])
-                .insert("title", "goodbye world"),
-        ])
-        .distance_metric(DistanceMetric::CosineDistance)
-        .schema([
-            (
-                "title_embedding",
-                AttributeSchemaConfig::new("[3]f32").ann(true),
-            ),
-            (
-                "image_embedding",
-                AttributeSchemaConfig::new("[2]f16").ann(true),
-            ),
-        ])
-        .send()
-        .await?;
-
-    Ok(())
-}
-```
-```typescript
-import { Turbopuffer } from "@turbopuffer/turbopuffer";
-
-const tpuf = new Turbopuffer({
-  region: "gcp-us-central1", // choose best region: https://turbopuffer.com/docs/regions
-});
-
-const ns = tpuf.namespace(`write-multivec-example-ts`);
-
-await ns.write({
-  upsert_rows: [
-    {
-      id: 1,
-      title_embedding: [0.1, 0.2, 0.3],
-      image_embedding: [0.4, 0.5],
-      title: "hello world",
-    },
-    {
-      id: 2,
-      title_embedding: [0.4, 0.5, 0.6],
-      image_embedding: [0.7, 0.8],
-      title: "goodbye world",
-    },
-  ],
-  distance_metric: "cosine_distance",
-  schema: {
-    title_embedding: {
-      type: "[3]f32",
-      ann: true,
-    },
-    image_embedding: {
-      type: "[2]f16",
-      ann: true,
-    },
-  },
-});
-```
-<!-- /multilang -->
-
-## Schema
-
-turbopuffer maintains a schema for each namespace with type and indexing behaviour for each attribute. By default, types are automatically inferred from the passed data and every attribute is indexed. To inspect the schema, use the [metadata endpoint](/docs/metadata).
-
-To customize indexing behavior or to specify types that cannot be automatically inferred (e.g. `uuid`), you can pass a `schema` object in a write request. This can be done on every write, or only the first; there's no performance difference. If a new attribute is added, this attribute will default to null for any documents that existed before the attribute was added.
-
-Changing the attribute type of an existing attribute is currently an error.
-
-For an example, see [Configuring the schema](/docs/write#configuring-the-schema).
-
-**type** string
-required
-
-The data type of the attribute. Supported types:
-
-- `string`: String
-- `int`: Signed integer (i64)
-- `uint`: Unsigned integer (u64)
-- `float`: Floating-point number (f64)
-- `uuid`: 128-bit UUID
-- `datetime`: Date and time
-- `bool`: Boolean
-- `bytes`: Arbitrary bytes
-- `[]string`: Array of strings
-- `[]int`: Array of signed integers
-- `[]uint`: Array of unsigned integers
-- `[]float`: Array of floating-point numbers
-- `[]uuid`: Array of UUIDs
-- `[]datetime`: Array of dates and times
-- `[]bool`: Array of booleans
-- `[N]f32`: `N` dimensional f32 vector
-- `[N]f16`: `N` dimensional f16 vector
-- `[N]i8`: `N` dimensional i8 vector
-- `[][N]f32`: Variable-length array of `N` dimensional f32 vectors, used for [late-interaction (multi-vector) search](/docs/query#late-interaction). Example: `[[0.1, 0.2], [0.3, 0.4]]`.
-- `{}f16`: Sparse vector with string keys and [16-bit floats](https://en.wikipedia.org/wiki/Half-precision_floating-point_format) as weights. Example: `{"dim0": 0.1, "dim1": 0.2}`.
-
-All attributes are nullable, except for `id`.
-
-`string`, `int` and `bool` types and their array variants can be inferred from
-the write payload. Other types, such as `uint`, `uuid`, or `bytes` must be set explicitly in the schema. See [UUID
-values](/docs/write#configuring-the-schema) for an example.
-
-`bytes` holds arbitrary binary data. Subject to the maximum attribute
-size limit of 8 MiB per value and does not support indexing or filtering of any kind (automatically receives the [non-filterable attribute discount](/docs/write#param-filterable)).
-Values are passed and returned as base64-encoded strings, but stored and billed at their decoded size.
-
-`datetime` values should be provided as an ISO 8601 formatted string with a
-mandatory date and optional time and time zone. Internally, these values are
-converted to UTC (if the time zone is specified) and stored as a 64-bit integer
-representing milliseconds since the epoch.
-
-Example:
-```json
-[
-  "2015-01-20",
-  "2015-01-20T12:34:56",
-  "2015-01-20T12:34:56-04:00"
-]
-```
-
-`{}f16` attributes are not filterable and require indexing for fast `SparseKNN` operations.
-
----
-
-**ann** boolean
-required true for vector types
-
-Must be set to `true` for vector type attributes (`[N]f32`, `[N]f16`, `[N]i8`). Builds an approximate nearest neighbor index for the vector column, enabling fast vector queries via [`rank_by`](/docs/query#param-rank_by).
-
-On a vector array attribute (`[][N]f32`), `ann: {"late_interaction": true}` builds the index used for [late-interaction (multi-vector) search](/docs/query#late-interaction). Set `ann: false` to store the per-token vectors without building the index (exact [`kNN`](/docs/query#knn-exact-search) queries still work, but not `ANN` queries).
-
-Example:
-```json
-{
-  "my_vector": {
-    "type": "[512]f16",
-    "ann": true
-  }
-}
-```
-
----
-
-**filterable** boolean
-default: true (false if full-text search or regex is enabled)
-
-Whether or not the attribute can be used in
-[filters](/docs/query#filtering-parameters)/WHERE clauses. Filtered attributes are
-indexed into an inverted index. At query-time, the [filter evaluation is
-recall-aware](/blog/native-filtering) when used for vector queries.
-
-Unfiltered attributes don't have an index built for them, and are thus billed at a 50% discount (see [pricing](/#pricing)).
-
----
-
-**regex** boolean
-default: false
-
-Whether to enable [Regex](/docs/query#param-Regex) filters on this attribute. If set, `filterable` defaults to `false`; you can override this by setting `filterable: true`.
-
----
-
-**glob** boolean
-default: false
-
-Whether to enable [Glob](/docs/query#param-Glob) filters on this attribute. If set, `filterable` defaults to `false`; you can override this by setting `filterable: true`.
-
----
-
-**fuzzy** boolean
-default: false
-
-Whether to enable [Fuzzy](/docs/query#param-Fuzzy) filters on this attribute. If set, `filterable` defaults to `false`; you can override this by setting `filterable: true`. See the [Full-Text Search example](/docs/fts#fuzzy-matching) for more detail.
-
----
-
-**full_text_search** boolean | object
-default: false
-
-Whether this attribute can be used as part of a [BM25 full-text
-search](/docs/fts). Requires the `string` or `[]string` type,
-and by default, BM25-enabled attributes are not filterable. You can
-override this by setting `filterable: true`.
-
-Can either be a boolean for default settings, or an object with the following optional fields:
-
-- `tokenizer` (string): How to convert the text to a list of tokens. Defaults to `word_v4`. The default is periodically upgraded for new namespaces. See: [Supported tokenizers](/docs/fts#tokenizers)
-- `case_sensitive` (boolean): Whether searching is case-sensitive. Defaults to `false` (i.e. case-insensitive).
-- `language` (string): The language of the text. Defaults to `english`. See: [Supported languages](/docs/fts/#supported-languages)
-- `stemming` (boolean): Language-specific stemming for the text. Defaults to `false` (i.e. do not stem).
-- `remove_stopwords` (boolean): Removes [common words][stopwords] from the text based on `language`. Defaults to `false` (i.e. keep common words).
-- `ascii_folding` (boolean): Whether to convert each non-ASCII character in a token to its ASCII equivalent, if one exists (e.g., à -> a). Applied after stemming and stopword removal. Defaults to `false` (i.e., no folding).
-- `max_token_length` (int): Maximum length of a token in bytes. Tokens larger than this value during tokenization will be filtered out. Has to be between `1` and `254` (inclusive). Defaults to `39`.
-- `k1` (float): Term frequency saturation parameter for BM25 scoring. Must be greater than zero. Defaults to `1.2`. See: [Advanced tuning](/docs/fts#advanced-tuning)
-- `b` (float): Document length normalization parameter for BM25 scoring. Must be in the range `[0.0, 1.0]`. Defaults to `0.75`. See: [Advanced tuning](/docs/fts#advanced-tuning)
-- `k3` (float): Query term frequency saturation parameter for BM25 scoring. Must be greater than zero. Defaults to `8.0`. See: [Advanced tuning](/docs/fts#advanced-tuning)
-
-If you require other types of full-text search options, please [contact us](/contact).
-
-[stopwords]: https://snowballstem.org/algorithms/english/stop.txt
-
----
-
-**sparse_knn** object
-default: unset
-
-When configured, this attribute can be used as part of a `SparseKNN` query.
-This is only supported on the `{}f16` type.
-
-This requires a `distance_metric` string field, which only supports
-`dot_product` as a value at the moment.
-
----
-
-**embed** string | object
-default: unset
-
-Configure [native embedding](/docs/embedding) for this field. Can only be set
-on `string` fields.
-
-Can either be the [name of an embedding model](/docs/embedding#models)
-or an object with the following fields:
-
-- `model` (string): The model to use to embed this field. This field is
-  required.
-
-- `attribute` (string): The vector attribute that stores embedding vectors for
-  this field. If omitted, turbopuffer creates a computed vector attribute named
-  `embed_<attribute>`. The vector must use a dimensionality and data type
-  supported by the `model`. Required when enabling embedding on an existing
-  attribute.
-
-- `dims` (int): The number of output dimensions to embed at. If not set, will
-  use the model's default dimensionality. Must be set to a dimension supported
-  by the model. Must match the size of the vector specified in `attribute`.
-
-- `dtype` (string): The data type of the embedding vectors. Must match the type
-  of the vector specified in `attribute`, and must be a data type supported by
-  the model. If not set, will be inferred from the target attribute's type or
-  the model's default data type.
-
-### Updating attributes
-
-We support online, in-place changes of the following schema attributes:
-
-- `filterable`
-- `full_text_search`
-- `regex`
-- `glob`
-- `fuzzy`
-- `embed` (can be added or removed, but not modified)
-
-The write does not need to include any documents, i.e. `{"schema": ...}` is supported, provided the namespace already exists.
-
-Other index settings changes, attribute type changes, and attribute deletions
-currently cannot be done in-place. Consider [exporting](/docs/export) documents
-and upserting into a new namespace if you require a schema change.
-
-**Important:** After enabling the `filterable`, `full_text_search`, `regex`, `glob`, or `fuzzy` setting for an existing attribute, the index needs time to build before queries that depend on the index can be executed. turbopuffer will respond with HTTP status 409 to queries that depend on an index that is not yet built.
-
-Changing full-text search parameters also requires that the index be rebuilt. turbopuffer will do this automatically in the background, during which time queries will continue returning results using the previous full-text search settings.
-
-### Billing
-
-An unindexed attribute is billed at 50% of its logical size. Indexed attributes are based on their logical
-size multiplied by the number of indexes they have enabled. For example, an attribute with with `filterable: true`
-and `full_text_search: true` is billed at 200% of its logical size.
 
 ## Examples
 
@@ -1542,7 +982,7 @@ await ns.write({
 
 ### Configuring the schema
 
-The [schema](/docs/write#schema) can be passed on writes to manually configure attribute types and indexing behavior. A few examples where manually configuring the schema is needed:
+You can pass the [schema](/docs/schema) on writes to configure attribute types and indexing behavior yourself. You need to configure the schema in cases like these:
 
 - **UUID** values serialized as strings can be stored in turbopuffer in an optimized format.
 - Enabling **full-text search**, **regex**, **glob**, or **fuzzy** indexing for string attributes.

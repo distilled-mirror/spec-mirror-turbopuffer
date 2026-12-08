@@ -62,7 +62,8 @@ A cursor for pagination. Pass this value as the `cursor` parameter in the next r
 <!-- multilang -->
 ```bash
 # choose best region: https://turbopuffer.com/docs/regions
-curl https://gcp-us-central1.turbopuffer.com/v1/namespaces?page_size=50 \
+# List the namespaces whose names start with "products-"
+curl "https://gcp-us-central1.turbopuffer.com/v1/namespaces?prefix=products-&page_size=50" \
   --fail-with-body \
   -H "Authorization: Bearer $TURBOPUFFER_API_KEY"
 
@@ -70,13 +71,13 @@ curl https://gcp-us-central1.turbopuffer.com/v1/namespaces?page_size=50 \
 # {
 #   "namespaces": [
 #     {
-#       "id": "03b0fdf8-b1ae-11ee-a548-b121c8275f7a-client_test",
+#       "id": "products-en",
 #     },
 #     {
-#       "id": "03b0fdf8-b1ae-11ee-a548-b121c8275f7a-hello_world",
+#       "id": "products-fr",
 #     },
 #   ]
-#   "next_cursor": "MDk0ZGY4NjYtYjM1Yi0xMWVlLWI5YzYtMWRiM2IyMzRkNWEzLWhlbGxvX3dvcmxk"
+#   "next_cursor": "cHJvZHVjdHMtZnI="
 # }
 #
 # Unlike with the SDKs, you'll need to paginate through the results manually
@@ -86,6 +87,7 @@ curl https://gcp-us-central1.turbopuffer.com/v1/namespaces?page_size=50 \
 // dotnet add package Turbopuffer
 using System;
 using Turbopuffer;
+using Turbopuffer.Models;
 
 using var tpuf = new TurbopufferClient
 {
@@ -93,7 +95,10 @@ using var tpuf = new TurbopufferClient
     Region = "gcp-us-central1",
 };
 
-var namespaces = await tpuf.Namespaces();
+// List the namespaces whose names start with "products-"
+var namespaces = await tpuf.Namespaces(
+    new ClientNamespacesParams { Prefix = "products-" }
+);
 await foreach (var ns in namespaces.Paginate())
 {
     Console.WriteLine($"Namespace: {ns.ID}");
@@ -116,7 +121,10 @@ func main() {
 		option.WithRegion("gcp-us-central1"), // choose best region: https://turbopuffer.com/docs/regions
 	)
 
-	namespaces := tpuf.NamespacesAutoPaging(ctx, turbopuffer.NamespacesParams{})
+	// List the namespaces whose names start with "products-"
+	namespaces := tpuf.NamespacesAutoPaging(ctx, turbopuffer.NamespacesParams{
+		Prefix: turbopuffer.String("products-"),
+	})
 	for namespaces.Next() {
 		fmt.Println("Namespace:", namespaces.Current().ID)
 	}
@@ -129,6 +137,7 @@ func main() {
 package com.turbopuffer.docs;
 
 import com.turbopuffer.client.okhttp.*;
+import com.turbopuffer.models.*;
 
 public class Namespaces {
 
@@ -138,7 +147,8 @@ public class Namespaces {
       .region("gcp-us-central1") // choose best region: https://turbopuffer.com/docs/regions
       .build();
 
-    var namespaces = tpuf.namespaces();
+    // List the namespaces whose names start with "products-"
+    var namespaces = tpuf.namespaces(ClientNamespacesParams.builder().prefix("products-").build());
     for (var namespace : namespaces.autoPager()) {
       System.out.println("Namespace: " + namespace.id());
     }
@@ -152,8 +162,8 @@ tpuf = turbopuffer.Turbopuffer(
     region='gcp-us-central1', # choose best region: https://turbopuffer.com/docs/regions
 )
 
-# List all namespaces
-namespaces = tpuf.namespaces()
+# List the namespaces whose names start with "products-"
+namespaces = tpuf.namespaces(prefix='products-')
 for namespace in namespaces:
     print('Namespace', namespace.id)
 ```
@@ -164,8 +174,8 @@ tpuf = Turbopuffer::Client.new(
   region: "gcp-us-central1", # choose best region: https://turbopuffer.com/docs/regions
 )
 
-# List all namespaces
-tpuf.namespaces.auto_paging_each do |namespace|
+# List the namespaces whose names start with "products-"
+tpuf.namespaces(prefix: "products-").auto_paging_each do |namespace|
   puts "Namespace #{namespace.id}"
 end
 ```
@@ -181,8 +191,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .region("gcp-us-central1") // choose best region: https://turbopuffer.com/docs/regions
         .build()?;
 
-    // List all namespaces
-    let mut namespaces = client.namespaces().into_stream();
+    // List the namespaces whose names start with "products-"
+    let mut namespaces = client.namespaces().prefix("products-").into_stream();
     while let Some(namespace) = namespaces.try_next().await? {
         println!("Namespace {}", namespace.id);
     }
@@ -197,7 +207,8 @@ const tpuf = new Turbopuffer({
   region: "gcp-us-central1", // choose best region: https://turbopuffer.com/docs/regions
 });
 
-for await (const namespace of tpuf.namespaces()) {
+// List the namespaces whose names start with "products-"
+for await (const namespace of tpuf.namespaces({ prefix: "products-" })) {
   console.log("Namespace", namespace.id);
 }
 ```

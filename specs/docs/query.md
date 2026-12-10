@@ -139,7 +139,7 @@ Example (ANN with model):
 [
     "vector",
     "ANN",
-    ["Embed", "foxes that jump", {"model": "voyage/voyage-4"}]
+    ["Embed", "foxes that jump", {"model": "nvidia/nemotron-3-embed-8b"}]
 ]
 ```
 
@@ -460,7 +460,7 @@ reranking.
 Example (Model):
 ```json
 {
-  "model": "voyage/rerank-3",
+  "model": "zeroentropy/zerank-2",
   "attribute": "text",
   "query": "How do I reset my password?"
 }

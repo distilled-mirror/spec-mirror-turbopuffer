@@ -2,6 +2,8 @@
 
 GET /v1/namespaces/:namespace/hint_cache_warm
 
+Tells turbopuffer to begin warming the namespace into cache
+
 **Hint Cache Warm** (Latency of the hint_cache_warm endpoint when warming is already in progress.)
 - Hint Latency Only (Warming in Background): p50=1ms, p90=1ms, p99=2ms
 

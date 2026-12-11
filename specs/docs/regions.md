@@ -1,9 +1,10 @@
 # Regions
 
-In addition to these public clusters, we run dedicated clusters in various other
-regions for single-tenancy customers and in any region inside your VPC in AWS,
-GCP and Azure ([BYOC](/docs/byoc)). We can spin up dedicated or BYOC clusters in
-hours upon request, [contact us](/contact). We will continue to expand public
+In addition to these public clusters, we run
+[single-tenant clusters](/docs/single-tenant) in various other regions, and
+clusters in any region inside your VPC in AWS, GCP and Azure
+([BYOC](/docs/byoc)). We can spin up single-tenant or BYOC clusters in hours
+upon request, [contact us](/contact). We will continue to expand public
 regions with demand.
 
 **Important:** `gcp-us-central1` is compute-constrained. Please choose another region for new

@@ -2,6 +2,8 @@
 
 DELETE /v2/namespaces/:namespace
 
+Deletes a namespace and all its documents.
+
 Delete a namespace. Deletes the namespace and all its documents entirely. There is no way to recover a deleted namespace.
 
 After the delete operation returns `HTTP 200`, you can reuse the same namespace name by writing to it again.

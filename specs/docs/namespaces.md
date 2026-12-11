@@ -2,6 +2,8 @@
 
 GET /v1/namespaces
 
+Lists the namespaces in your organization.
+
 **List Namespaces** (Listing namespaces with a prefix filter.)
 - List Namespaces: p50=32ms, p90=41ms, p99=66ms
 

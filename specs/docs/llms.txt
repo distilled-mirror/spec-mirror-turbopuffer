@@ -32,6 +32,7 @@
 - [Security](https://turbopuffer.com/docs/security.md): Compliance (SOC 2, BAA), encryption, and deployment options
 - [Encryption](https://turbopuffer.com/docs/encryption.md)
 - [Private networking](https://turbopuffer.com/docs/private-networking.md): Configure private connections via AWS PrivateLink or GCP PSC
+- [Single-tenant clusters](https://turbopuffer.com/docs/single-tenant.md)
 - [Audit logs](https://turbopuffer.com/docs/audit-logs.md)
 - [Backups](https://turbopuffer.com/docs/backups.md): Back up namespaces across turbopuffer regions
 - [Performance](https://turbopuffer.com/docs/performance.md): Learn how to improve the performance of your application

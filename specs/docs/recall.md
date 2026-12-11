@@ -2,6 +2,8 @@
 
 POST /v1/namespaces/:namespace/_debug/recall
 
+Measures search recall on a namespace.
+
 Evaluate recall for documents in a namespace. When you call this endpoint, it selects `num` random vectors that were
 previously inserted. For each of these vectors, it performs an ANN index search
 as well as a ground
@@ -62,7 +64,7 @@ search for top_k nearest neighbors.
 optional
 
 filter by attributes, see [filtering
-    parameters](/docs/reference/query#filter-parameters) for more info.
+    parameters](/docs/filtering) for more info.
 
   ---
   **rank_by** array

@@ -2,6 +2,8 @@
 
 POST /v2/namespaces/:namespace/query
 
+Queries documents in a namespace.
+
 **Vector Query** (768 dimensions, f16, 10M docs, ~15GB. Strongly consistent.)
 - warm (10M docs): p50=14ms, p90=17ms, p99=27ms
 - cold (10M docs): p50=874ms, p90=1214ms, p99=1686ms

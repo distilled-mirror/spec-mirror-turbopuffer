@@ -28,7 +28,7 @@ cold latency when they trigger their first turbopuffer query.
 <!-- multilang -->
 ```bash
 # choose best region: https://turbopuffer.com/docs/regions
-curl https://gcp-us-central1.turbopuffer.com/v1/namespaces/warm-cache-example-curl/hint_cache_warm \
+curl https://aws-us-west-2.turbopuffer.com/v1/namespaces/warm-cache-example-curl/hint_cache_warm \
   -X GET --fail-with-body \
   -H "Authorization: Bearer $TURBOPUFFER_API_KEY"
 
@@ -44,7 +44,7 @@ using Turbopuffer.Models.Namespaces;
 using var tpuf = new TurbopufferClient
 {
     // Pick the right region: https://turbopuffer.com/docs/regions
-    Region = "gcp-us-central1",
+    Region = "aws-us-west-2",
 };
 
 var ns = tpuf.Namespace("warm-cache-example-csharp");
@@ -67,7 +67,7 @@ import (
 func main() {
 	ctx := context.Background()
 	tpuf := turbopuffer.NewClient(
-		option.WithRegion("gcp-us-central1"), // choose best region: https://turbopuffer.com/docs/regions
+		option.WithRegion("aws-us-west-2"), // choose best region: https://turbopuffer.com/docs/regions
 	)
 
 	ns := tpuf.Namespace("warm-cache-example-go")
@@ -92,7 +92,7 @@ public class WarmCache {
   public static void main(String[] args) {
     var tpuf = TurbopufferOkHttpClient.builder()
       .fromEnv()
-      .region("gcp-us-central1") // choose best region: https://turbopuffer.com/docs/regions
+      .region("aws-us-west-2") // choose best region: https://turbopuffer.com/docs/regions
       .build();
 
     var ns = tpuf.namespace("warm-cache-example-java");
@@ -106,7 +106,7 @@ public class WarmCache {
 import turbopuffer
 
 tpuf = turbopuffer.Turbopuffer(
-    region='gcp-us-central1', # choose best region: https://turbopuffer.com/docs/regions
+    region='aws-us-west-2', # choose best region: https://turbopuffer.com/docs/regions
 )
 
 ns = tpuf.namespace(f'warm-cache-example-py')
@@ -118,7 +118,7 @@ print(ns.hint_cache_warm())
 require "turbopuffer"
 
 tpuf = Turbopuffer::Client.new(
-  region: "gcp-us-central1", # choose best region: https://turbopuffer.com/docs/regions
+  region: "aws-us-west-2", # choose best region: https://turbopuffer.com/docs/regions
 )
 
 ns = tpuf.namespace("warm-cache-example-rb")
@@ -134,7 +134,7 @@ use turbopuffer::serde_json;
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // The API key is read from TURBOPUFFER_API_KEY. Create one here: https://turbopuffer.com/dashboard
     let client = Client::builder()
-        .region("gcp-us-central1") // choose best region: https://turbopuffer.com/docs/regions
+        .region("aws-us-west-2") // choose best region: https://turbopuffer.com/docs/regions
         .build()?;
 
     let ns = client.namespace("warm-cache-example-rs");
@@ -153,7 +153,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 import { Turbopuffer } from "@turbopuffer/turbopuffer";
 
 const tpuf = new Turbopuffer({
-  region: "gcp-us-central1", // choose best region: https://turbopuffer.com/docs/regions
+  region: "aws-us-west-2", // choose best region: https://turbopuffer.com/docs/regions
 });
 
 const ns = tpuf.namespace(`warm-cache-example-ts`);

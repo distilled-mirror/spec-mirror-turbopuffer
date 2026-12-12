@@ -91,7 +91,7 @@ The average number of results returned by the approximate nearest neighbor index
 <!-- multilang -->
 ```bash
 # choose best region: https://turbopuffer.com/docs/regions
-curl https://gcp-us-central1.turbopuffer.com/v1/namespaces/recall-example-curl/_debug/recall \
+curl https://aws-us-west-2.turbopuffer.com/v1/namespaces/recall-example-curl/_debug/recall \
   -X POST --fail-with-body \
   -H "Authorization: Bearer $TURBOPUFFER_API_KEY" \
   -H 'Content-Type: application/json' \
@@ -116,7 +116,7 @@ using Turbopuffer.Models.Namespaces;
 using var tpuf = new TurbopufferClient
 {
     // Pick the right region: https://turbopuffer.com/docs/regions
-    Region = "gcp-us-central1",
+    Region = "aws-us-west-2",
 };
 
 var ns = tpuf.Namespace("recall-example-csharp");
@@ -142,7 +142,7 @@ import (
 func main() {
 	ctx := context.Background()
 	tpuf := turbopuffer.NewClient(
-		option.WithRegion("gcp-us-central1"), // choose best region: https://turbopuffer.com/docs/regions
+		option.WithRegion("aws-us-west-2"), // choose best region: https://turbopuffer.com/docs/regions
 	)
 
 	ns := tpuf.Namespace("recall-example-go")
@@ -170,7 +170,7 @@ public class Recall {
   public static void main(String[] args) {
     var tpuf = TurbopufferOkHttpClient.builder()
       .fromEnv()
-      .region("gcp-us-central1") // choose best region: https://turbopuffer.com/docs/regions
+      .region("aws-us-west-2") // choose best region: https://turbopuffer.com/docs/regions
       .build();
 
     var ns = tpuf.namespace("recall-example-java");
@@ -187,7 +187,7 @@ public class Recall {
 import turbopuffer
 
 tpuf = turbopuffer.Turbopuffer(
-    region='gcp-us-central1', # choose best region: https://turbopuffer.com/docs/regions
+    region='aws-us-west-2', # choose best region: https://turbopuffer.com/docs/regions
 )
 
 ns = tpuf.namespace(f'recall-example-py')
@@ -201,7 +201,7 @@ print(recall)
 require "turbopuffer"
 
 tpuf = Turbopuffer::Client.new(
-  region: "gcp-us-central1", # choose best region: https://turbopuffer.com/docs/regions
+  region: "aws-us-west-2", # choose best region: https://turbopuffer.com/docs/regions
 )
 
 ns = tpuf.namespace("recall-example-rb")
@@ -219,7 +219,7 @@ use turbopuffer::serde_json;
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // The API key is read from TURBOPUFFER_API_KEY. Create one here: https://turbopuffer.com/dashboard
     let client = Client::builder()
-        .region("gcp-us-central1") // choose best region: https://turbopuffer.com/docs/regions
+        .region("aws-us-west-2") // choose best region: https://turbopuffer.com/docs/regions
         .build()?;
 
     let ns = client.namespace("recall-example-rs");
@@ -240,7 +240,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 import { Turbopuffer } from "@turbopuffer/turbopuffer";
 
 const tpuf = new Turbopuffer({
-  region: "gcp-us-central1", // choose best region: https://turbopuffer.com/docs/regions
+  region: "aws-us-west-2", // choose best region: https://turbopuffer.com/docs/regions
 });
 
 const ns = tpuf.namespace(`recall-example-ts`);

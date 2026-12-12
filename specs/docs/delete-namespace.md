@@ -13,7 +13,7 @@ After the delete operation returns `HTTP 200`, you can reuse the same namespace 
 <!-- multilang -->
 ```bash
 # choose best region: https://turbopuffer.com/docs/regions
-curl https://gcp-us-central1.turbopuffer.com/v2/namespaces/delete-namespace-example-curl \
+curl https://aws-us-west-2.turbopuffer.com/v2/namespaces/delete-namespace-example-curl \
   -X DELETE --fail-with-body \
   -H "Authorization: Bearer $TURBOPUFFER_API_KEY"
 
@@ -31,7 +31,7 @@ using Turbopuffer.Models.Namespaces;
 using var tpuf = new TurbopufferClient
 {
     // Pick the right region: https://turbopuffer.com/docs/regions
-    Region = "gcp-us-central1",
+    Region = "aws-us-west-2",
 };
 
 var ns = tpuf.Namespace("delete-namespace-example-csharp");
@@ -54,7 +54,7 @@ import (
 func main() {
 	ctx := context.Background()
 	tpuf := turbopuffer.NewClient(
-		option.WithRegion("gcp-us-central1"), // choose best region: https://turbopuffer.com/docs/regions
+		option.WithRegion("aws-us-west-2"), // choose best region: https://turbopuffer.com/docs/regions
 	)
 
 	ns := tpuf.Namespace("delete-namespace-example-go")
@@ -77,7 +77,7 @@ public class DeleteNamespace {
   public static void main(String[] args) {
     var tpuf = TurbopufferOkHttpClient.builder()
       .fromEnv()
-      .region("gcp-us-central1") // choose best region: https://turbopuffer.com/docs/regions
+      .region("aws-us-west-2") // choose best region: https://turbopuffer.com/docs/regions
       .build();
 
     var ns = tpuf.namespace("delete-namespace-example-java");
@@ -92,7 +92,7 @@ public class DeleteNamespace {
 import turbopuffer
 
 tpuf = turbopuffer.Turbopuffer(
-    region='gcp-us-central1', # choose best region: https://turbopuffer.com/docs/regions
+    region='aws-us-west-2', # choose best region: https://turbopuffer.com/docs/regions
 )
 
 ns = tpuf.namespace(f'delete-namespace-example-py')
@@ -103,7 +103,7 @@ ns.delete_all()
 require "turbopuffer"
 
 tpuf = Turbopuffer::Client.new(
-  region: "gcp-us-central1", # choose best region: https://turbopuffer.com/docs/regions
+  region: "aws-us-west-2", # choose best region: https://turbopuffer.com/docs/regions
 )
 
 ns = tpuf.namespace("delete-namespace-example-rb")
@@ -117,7 +117,7 @@ use turbopuffer::Client;
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // The API key is read from TURBOPUFFER_API_KEY. Create one here: https://turbopuffer.com/dashboard
     let client = Client::builder()
-        .region("gcp-us-central1") // choose best region: https://turbopuffer.com/docs/regions
+        .region("aws-us-west-2") // choose best region: https://turbopuffer.com/docs/regions
         .build()?;
 
     let ns = client.namespace("delete-namespace-example-rs");
@@ -131,7 +131,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 import { Turbopuffer } from "@turbopuffer/turbopuffer";
 
 const tpuf = new Turbopuffer({
-  region: "gcp-us-central1", // choose best region: https://turbopuffer.com/docs/regions
+  region: "aws-us-west-2", // choose best region: https://turbopuffer.com/docs/regions
 });
 
 const ns = tpuf.namespace(`delete-namespace-example-ts`);

@@ -650,7 +650,7 @@ The query vector must have the same dimensionality as the vector column being qu
 <!-- multilang -->
 ```bash
 # choose best region: https://turbopuffer.com/docs/regions
-curl https://gcp-us-central1.turbopuffer.com/v2/namespaces/query-vector-example-curl/query \
+curl https://aws-us-west-2.turbopuffer.com/v2/namespaces/query-vector-example-curl/query \
   -X POST --fail-with-body \
   -H "Authorization: Bearer $TURBOPUFFER_API_KEY" \
   -H 'Content-Type: application/json' \
@@ -686,7 +686,7 @@ using var tpuf = new TurbopufferClient
     // ApiKey = "...",
 
     // Pick the right region: https://turbopuffer.com/docs/regions
-    Region = "gcp-us-central1",
+    Region = "aws-us-west-2",
 };
 
 var ns = tpuf.Namespace("query-vector-example-csharp");
@@ -723,7 +723,7 @@ func main() {
 	tpuf := turbopuffer.NewClient(
 		// API tokens are created in the dashboard: https://turbopuffer.com/dashboard
 		option.WithAPIKey(os.Getenv("TURBOPUFFER_API_KEY")),
-		option.WithRegion("gcp-us-central1"), // choose best region: https://turbopuffer.com/docs/regions
+		option.WithRegion("aws-us-west-2"), // choose best region: https://turbopuffer.com/docs/regions
 	)
 
 	ns := tpuf.Namespace("query-vector-example-go")
@@ -763,7 +763,7 @@ public class QueryVector {
       .fromEnv()
       // API tokens are created in the dashboard: https://turbopuffer.com/dashboard
       .apiKey(System.getenv("TURBOPUFFER_API_KEY"))
-      .region("gcp-us-central1") // choose best region: https://turbopuffer.com/docs/regions
+      .region("aws-us-west-2") // choose best region: https://turbopuffer.com/docs/regions
       .build();
 
     var ns = tpuf.namespace("query-vector-example-java");
@@ -791,7 +791,7 @@ import os
 tpuf = turbopuffer.Turbopuffer(
     # API tokens are created in the dashboard: https://turbopuffer.com/dashboard
     api_key=os.getenv("TURBOPUFFER_API_KEY"),
-    region="gcp-us-central1", # choose best region: https://turbopuffer.com/docs/regions
+    region="aws-us-west-2", # choose best region: https://turbopuffer.com/docs/regions
 )
 
 ns = tpuf.namespace(f'query-vector-example-py')
@@ -816,7 +816,7 @@ require "turbopuffer"
 tpuf = Turbopuffer::Client.new(
   # API tokens are created in the dashboard: https://turbopuffer.com/dashboard
   api_key: ENV["TURBOPUFFER_API_KEY"],
-  region: "gcp-us-central1", # choose best region: https://turbopuffer.com/docs/regions
+  region: "aws-us-west-2", # choose best region: https://turbopuffer.com/docs/regions
 )
 
 ns = tpuf.namespace("query-vector-example-rb")
@@ -846,7 +846,7 @@ use turbopuffer::types::RankBy;
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // The API key is read from TURBOPUFFER_API_KEY. Create one here: https://turbopuffer.com/dashboard
     let client = Client::builder()
-        .region("gcp-us-central1") // choose best region: https://turbopuffer.com/docs/regions
+        .region("aws-us-west-2") // choose best region: https://turbopuffer.com/docs/regions
         .build()?;
 
     let ns = client.namespace("query-vector-example-rs");
@@ -876,7 +876,7 @@ import { Turbopuffer } from "@turbopuffer/turbopuffer";
 const tpuf = new Turbopuffer({
   // API tokens are created in the dashboard: https://turbopuffer.com/dashboard
   apiKey: process.env.TURBOPUFFER_API_KEY,
-  region: "gcp-us-central1", // choose best region: https://turbopuffer.com/docs/regions
+  region: "aws-us-west-2", // choose best region: https://turbopuffer.com/docs/regions
 });
 
 const ns = tpuf.namespace(`query-vector-example-ts`);
@@ -900,7 +900,7 @@ When you need to filter documents, you can combine filters with vector search or
 <!-- multilang -->
 ```bash
 # choose best region: https://turbopuffer.com/docs/regions
-curl https://gcp-us-central1.turbopuffer.com/v2/namespaces/query-filters-example-curl/query \
+curl https://aws-us-west-2.turbopuffer.com/v2/namespaces/query-filters-example-curl/query \
   -X POST --fail-with-body \
   -H "Authorization: Bearer $TURBOPUFFER_API_KEY" \
   -H 'Content-Type: application/json' \
@@ -931,7 +931,7 @@ using Turbopuffer.Models.Namespaces;
 using var tpuf = new TurbopufferClient
 {
     // Pick the right region: https://turbopuffer.com/docs/regions
-    Region = "gcp-us-central1",
+    Region = "aws-us-west-2",
 };
 
 var ns = tpuf.Namespace("query-filters-example-csharp");
@@ -973,7 +973,7 @@ import (
 func main() {
 	ctx := context.Background()
 	tpuf := turbopuffer.NewClient(
-		option.WithRegion("gcp-us-central1"), // choose best region: https://turbopuffer.com/docs/regions
+		option.WithRegion("aws-us-west-2"), // choose best region: https://turbopuffer.com/docs/regions
 	)
 
 	ns := tpuf.Namespace("query-filters-example-go")
@@ -1021,7 +1021,7 @@ public class QueryFilters {
   public static void main(String[] args) {
     var tpuf = TurbopufferOkHttpClient.builder()
       .fromEnv()
-      .region("gcp-us-central1") // choose best region: https://turbopuffer.com/docs/regions
+      .region("aws-us-west-2") // choose best region: https://turbopuffer.com/docs/regions
       .build();
 
     var ns = tpuf.namespace("query-filters-example-java");
@@ -1054,7 +1054,7 @@ from datetime import datetime
 import turbopuffer
 
 tpuf = turbopuffer.Turbopuffer(
-    region='gcp-us-central1', # choose best region: https://turbopuffer.com/docs/regions
+    region='aws-us-west-2', # choose best region: https://turbopuffer.com/docs/regions
 )
 
 ns = tpuf.namespace(f'query-filters-example-py')
@@ -1080,7 +1080,7 @@ print(result.rows)
 require "turbopuffer"
 
 tpuf = Turbopuffer::Client.new(
-  region: "gcp-us-central1", # choose best region: https://turbopuffer.com/docs/regions
+  region: "aws-us-west-2", # choose best region: https://turbopuffer.com/docs/regions
 )
 
 ns = tpuf.namespace("query-filters-example-rb")
@@ -1117,7 +1117,7 @@ use turbopuffer::types::{Filter, RankBy};
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // The API key is read from TURBOPUFFER_API_KEY. Create one here: https://turbopuffer.com/dashboard
     let client = Client::builder()
-        .region("gcp-us-central1") // choose best region: https://turbopuffer.com/docs/regions
+        .region("aws-us-west-2") // choose best region: https://turbopuffer.com/docs/regions
         .build()?;
 
     let ns = client.namespace("query-filters-example-rs");
@@ -1150,7 +1150,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 import { Turbopuffer } from "@turbopuffer/turbopuffer";
 
 const tpuf = new Turbopuffer({
-  region: "gcp-us-central1", // choose best region: https://turbopuffer.com/docs/regions
+  region: "aws-us-west-2", // choose best region: https://turbopuffer.com/docs/regions
 });
 
 const ns = tpuf.namespace(`query-filters-example-ts`);
@@ -1188,7 +1188,7 @@ You can use `SparseKNN` to rank by the distance between a sparse vector attribut
 <!-- multilang -->
 ```bash
 # choose best region: https://turbopuffer.com/docs/regions
-curl https://gcp-us-central1.turbopuffer.com/v2/namespaces/query-sparse-vector-example-curl/query \
+curl https://aws-us-west-2.turbopuffer.com/v2/namespaces/query-sparse-vector-example-curl/query \
   -X POST --fail-with-body \
   -H "Authorization: Bearer $TURBOPUFFER_API_KEY" \
   -H 'Content-Type: application/json' \
@@ -1215,7 +1215,7 @@ using var tpuf = new TurbopufferClient
     // ApiKey = "...",
 
     // Pick the right region: https://turbopuffer.com/docs/regions
-    Region = "gcp-us-central1",
+    Region = "aws-us-west-2",
 };
 
 var ns = tpuf.Namespace("query-sparse-vector-example-csharp");
@@ -1253,7 +1253,7 @@ func main() {
 		// API tokens are created in the dashboard: https://turbopuffer.com/dashboard
 		option.WithAPIKey(os.Getenv("TURBOPUFFER_API_KEY")),
 		// Pick the right region: https://turbopuffer.com/docs/regions
-		option.WithRegion("gcp-us-central1"),
+		option.WithRegion("aws-us-west-2"),
 	)
 
 	ns := tpuf.Namespace("query-sparse-vector-example-go")
@@ -1289,7 +1289,7 @@ public class QuerySparseVector {
       // API tokens are created in the dashboard: https://turbopuffer.com/dashboard
       .apiKey(System.getenv("TURBOPUFFER_API_KEY"))
       // Pick the right region: https://turbopuffer.com/docs/regions
-      .region("gcp-us-central1")
+      .region("aws-us-west-2")
       .build();
 
     var ns = tpuf.namespace("query-sparse-vector-example-java");
@@ -1313,7 +1313,7 @@ tpuf = turbopuffer.Turbopuffer(
     # API tokens are created in the dashboard: https://turbopuffer.com/dashboard
     api_key=os.getenv("TURBOPUFFER_API_KEY"),
     # Pick the right region: https://turbopuffer.com/docs/regions
-    region="gcp-us-central1",
+    region="aws-us-west-2",
 )
 
 ns = tpuf.namespace(f'query-sparse-vector-example-py')
@@ -1333,7 +1333,7 @@ tpuf = Turbopuffer::Client.new(
   # API tokens are created in the dashboard: https://turbopuffer.com/dashboard
   api_key: ENV["TURBOPUFFER_API_KEY"],
   # Pick the right region: https://turbopuffer.com/docs/regions
-  region: "gcp-us-central1",
+  region: "aws-us-west-2",
 )
 
 ns = tpuf.namespace("query-sparse-vector-example-rb")
@@ -1355,7 +1355,7 @@ use turbopuffer::types::RankBy;
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // The API key is read from TURBOPUFFER_API_KEY. Create one here: https://turbopuffer.com/dashboard
     let client = Client::builder()
-        .region("gcp-us-central1") // choose best region: https://turbopuffer.com/docs/regions
+        .region("aws-us-west-2") // choose best region: https://turbopuffer.com/docs/regions
         .build()?;
 
     let ns = client.namespace("query-sparse-vector-example-rs");
@@ -1383,7 +1383,7 @@ const tpuf = new Turbopuffer({
   // API tokens are created in the dashboard: https://turbopuffer.com/dashboard
   apiKey: process.env.TURBOPUFFER_API_KEY,
   // Pick the right region: https://turbopuffer.com/docs/regions
-  region: "gcp-us-central1",
+  region: "aws-us-west-2",
 });
 
 const ns = tpuf.namespace(`query-sparse-vector-example-ts`);
@@ -1405,7 +1405,7 @@ You can specify a `rank_by` parameter to order results by a specific attribute (
 <!-- multilang -->
 ```bash
 # choose best region: https://turbopuffer.com/docs/regions
-curl https://gcp-us-central1.turbopuffer.com/v2/namespaces/query-ordering-example-curl/query \
+curl https://aws-us-west-2.turbopuffer.com/v2/namespaces/query-ordering-example-curl/query \
   -X POST --fail-with-body \
   -H "Authorization: Bearer $TURBOPUFFER_API_KEY" \
   -H 'Content-Type: application/json' \
@@ -1433,7 +1433,7 @@ using Turbopuffer.Models.Namespaces;
 using var tpuf = new TurbopufferClient
 {
     // Pick the right region: https://turbopuffer.com/docs/regions
-    Region = "gcp-us-central1",
+    Region = "aws-us-west-2",
 };
 
 var ns = tpuf.Namespace("query-ordering-example-csharp");
@@ -1471,7 +1471,7 @@ import (
 func main() {
 	ctx := context.Background()
 	tpuf := turbopuffer.NewClient(
-		option.WithRegion("gcp-us-central1"), // choose best region: https://turbopuffer.com/docs/regions
+		option.WithRegion("aws-us-west-2"), // choose best region: https://turbopuffer.com/docs/regions
 	)
 
 	ns := tpuf.Namespace("query-ordering-example-go")
@@ -1514,7 +1514,7 @@ public class QueryOrdering {
   public static void main(String[] args) {
     var tpuf = TurbopufferOkHttpClient.builder()
       .fromEnv()
-      .region("gcp-us-central1") // choose best region: https://turbopuffer.com/docs/regions
+      .region("aws-us-west-2") // choose best region: https://turbopuffer.com/docs/regions
       .build();
 
     var ns = tpuf.namespace("query-ordering-example-java");
@@ -1541,7 +1541,7 @@ from datetime import datetime
 import turbopuffer
 
 tpuf = turbopuffer.Turbopuffer(
-    region='gcp-us-central1', # choose best region: https://turbopuffer.com/docs/regions
+    region='aws-us-west-2', # choose best region: https://turbopuffer.com/docs/regions
 )
 
 ns = tpuf.namespace(f'query-ordering-example-py')
@@ -1564,7 +1564,7 @@ print(result.rows)
 require "turbopuffer"
 
 tpuf = Turbopuffer::Client.new(
-  region: "gcp-us-central1", # choose best region: https://turbopuffer.com/docs/regions
+  region: "aws-us-west-2", # choose best region: https://turbopuffer.com/docs/regions
 )
 
 ns = tpuf.namespace("query-ordering-example-rb")
@@ -1598,7 +1598,7 @@ use turbopuffer::types::{Filter, RankBy, RankByAttributeOrder};
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // The API key is read from TURBOPUFFER_API_KEY. Create one here: https://turbopuffer.com/dashboard
     let client = Client::builder()
-        .region("gcp-us-central1") // choose best region: https://turbopuffer.com/docs/regions
+        .region("aws-us-west-2") // choose best region: https://turbopuffer.com/docs/regions
         .build()?;
 
     let ns = client.namespace("query-ordering-example-rs");
@@ -1631,7 +1631,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 import { Turbopuffer } from "@turbopuffer/turbopuffer";
 
 const tpuf = new Turbopuffer({
-  region: "gcp-us-central1", // choose best region: https://turbopuffer.com/docs/regions
+  region: "aws-us-west-2", // choose best region: https://turbopuffer.com/docs/regions
 });
 
 const ns = tpuf.namespace(`query-ordering-example-ts`);
@@ -1699,7 +1699,7 @@ parameter](#param-aggregate_by).
 <!-- multilang -->
 ```bash
 # choose best region: https://turbopuffer.com/docs/regions
-curl https://gcp-us-central1.turbopuffer.com/v2/namespaces/query-sum-example-curl/query \
+curl https://aws-us-west-2.turbopuffer.com/v2/namespaces/query-sum-example-curl/query \
   -X POST --fail-with-body \
   -H "Authorization: Bearer $TURBOPUFFER_API_KEY" \
   -H 'Content-Type: application/json' \
@@ -1725,7 +1725,7 @@ using Turbopuffer.Models.Namespaces;
 using var tpuf = new TurbopufferClient
 {
     // Pick the right region: https://turbopuffer.com/docs/regions
-    Region = "gcp-us-central1",
+    Region = "aws-us-west-2",
 };
 
 var ns = tpuf.Namespace("query-sum-example-csharp");
@@ -1761,7 +1761,7 @@ import (
 func main() {
 	ctx := context.Background()
 	tpuf := turbopuffer.NewClient(
-		option.WithRegion("gcp-us-central1"), // choose best region: https://turbopuffer.com/docs/regions
+		option.WithRegion("aws-us-west-2"), // choose best region: https://turbopuffer.com/docs/regions
 	)
 
 	ns := tpuf.Namespace("query-sum-example-go")
@@ -1793,7 +1793,7 @@ public class QuerySum {
   public static void main(String[] args) {
     var tpuf = TurbopufferOkHttpClient.builder()
       .fromEnv()
-      .region("gcp-us-central1") // choose best region: https://turbopuffer.com/docs/regions
+      .region("aws-us-west-2") // choose best region: https://turbopuffer.com/docs/regions
       .build();
 
     var ns = tpuf.namespace("query-sum-example-java");
@@ -1822,7 +1822,7 @@ public class QuerySum {
 import turbopuffer
 
 tpuf = turbopuffer.Turbopuffer(
-    region='gcp-us-central1', # choose best region: https://turbopuffer.com/docs/regions
+    region='aws-us-west-2', # choose best region: https://turbopuffer.com/docs/regions
 )
 
 ns = tpuf.namespace(f'query-sum-example-py')
@@ -1840,7 +1840,7 @@ print(result.aggregations['my_cool_sum'], result.aggregations['my_cool_count'])
 require "turbopuffer"
 
 tpuf = Turbopuffer::Client.new(
-  region: "gcp-us-central1", # choose best region: https://turbopuffer.com/docs/regions
+  region: "aws-us-west-2", # choose best region: https://turbopuffer.com/docs/regions
 )
 
 ns = tpuf.namespace("query-sum-example-rb")
@@ -1867,7 +1867,7 @@ use turbopuffer::types::{AggregateBy, Filter};
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // The API key is read from TURBOPUFFER_API_KEY. Create one here: https://turbopuffer.com/dashboard
     let client = Client::builder()
-        .region("gcp-us-central1") // choose best region: https://turbopuffer.com/docs/regions
+        .region("aws-us-west-2") // choose best region: https://turbopuffer.com/docs/regions
         .build()?;
 
     let ns = client.namespace("query-sum-example-rs");
@@ -1893,7 +1893,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 import { Turbopuffer } from "@turbopuffer/turbopuffer";
 
 const tpuf = new Turbopuffer({
-  region: "gcp-us-central1", // choose best region: https://turbopuffer.com/docs/regions
+  region: "aws-us-west-2", // choose best region: https://turbopuffer.com/docs/regions
 });
 
 const ns = tpuf.namespace(`query-sum-example-ts`);
@@ -1926,7 +1926,7 @@ For example, to count documents grouped by the `color` and `size` attributes:
 <!-- multilang -->
 ```bash
 # choose best region: https://turbopuffer.com/docs/regions
-curl https://gcp-us-central1.turbopuffer.com/v2/namespaces/query-group-by-example-curl/query \
+curl https://aws-us-west-2.turbopuffer.com/v2/namespaces/query-group-by-example-curl/query \
   -X POST --fail-with-body \
   -H "Authorization: Bearer $TURBOPUFFER_API_KEY" \
   -H 'Content-Type: application/json' \
@@ -1951,7 +1951,7 @@ using Turbopuffer.Models.Namespaces;
 using var tpuf = new TurbopufferClient
 {
     // Pick the right region: https://turbopuffer.com/docs/regions
-    Region = "gcp-us-central1",
+    Region = "aws-us-west-2",
 };
 
 var ns = tpuf.Namespace("query-group-by-example-csharp");
@@ -1990,7 +1990,7 @@ import (
 func main() {
 	ctx := context.Background()
 	tpuf := turbopuffer.NewClient(
-		option.WithRegion("gcp-us-central1"), // choose best region: https://turbopuffer.com/docs/regions
+		option.WithRegion("aws-us-west-2"), // choose best region: https://turbopuffer.com/docs/regions
 	)
 
 	ns := tpuf.Namespace("query-group-by-example-go")
@@ -2028,7 +2028,7 @@ public class QueryGroupBy {
   public static void main(String[] args) {
     var tpuf = TurbopufferOkHttpClient.builder()
       .fromEnv()
-      .region("gcp-us-central1") // choose best region: https://turbopuffer.com/docs/regions
+      .region("aws-us-west-2") // choose best region: https://turbopuffer.com/docs/regions
       .build();
 
     var ns = tpuf.namespace("query-group-by-example-java");
@@ -2053,7 +2053,7 @@ public class QueryGroupBy {
 import turbopuffer
 
 tpuf = turbopuffer.Turbopuffer(
-    region="gcp-us-central1", # choose best region: https://turbopuffer.com/docs/regions
+    region="aws-us-west-2", # choose best region: https://turbopuffer.com/docs/regions
 )
 
 ns = tpuf.namespace(f'query-group-by-example-py')
@@ -2072,7 +2072,7 @@ print(result.aggregation_groups)
 require "turbopuffer"
 
 tpuf = Turbopuffer::Client.new(
-  region: "gcp-us-central1", # choose best region: https://turbopuffer.com/docs/regions
+  region: "aws-us-west-2", # choose best region: https://turbopuffer.com/docs/regions
 )
 
 ns = tpuf.namespace("query-group-by-example-rb")
@@ -2094,7 +2094,7 @@ use turbopuffer::types::AggregateBy;
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // The API key is read from TURBOPUFFER_API_KEY. Create one here: https://turbopuffer.com/dashboard
     let client = Client::builder()
-        .region("gcp-us-central1") // choose best region: https://turbopuffer.com/docs/regions
+        .region("aws-us-west-2") // choose best region: https://turbopuffer.com/docs/regions
         .build()?;
 
     let ns = client.namespace("query-group-by-example-rs");
@@ -2121,7 +2121,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 import { Turbopuffer } from "@turbopuffer/turbopuffer";
 
 const tpuf = new Turbopuffer({
-  region: "gcp-us-central1", // choose best region: https://turbopuffer.com/docs/regions
+  region: "aws-us-west-2", // choose best region: https://turbopuffer.com/docs/regions
 });
 
 const ns = tpuf.namespace(`query-group-by-example-ts`);
@@ -2147,7 +2147,7 @@ separate groups for `electronics` and `mobile`:
 
 <!-- multilang -->
 ```bash
-curl https://gcp-us-central1.turbopuffer.com/v2/namespaces/query-group-by-for-each-unique-example-curl/query \
+curl https://aws-us-west-2.turbopuffer.com/v2/namespaces/query-group-by-for-each-unique-example-curl/query \
   -X POST --fail-with-body \
   -H "Authorization: Bearer $TURBOPUFFER_API_KEY" \
   -H 'Content-Type: application/json' \
@@ -2174,7 +2174,7 @@ using Turbopuffer.Models.Namespaces;
 using var tpuf = new TurbopufferClient
 {
     // Pick the right region: https://turbopuffer.com/docs/regions
-    Region = "gcp-us-central1",
+    Region = "aws-us-west-2",
 };
 
 var ns = tpuf.Namespace("query-group-by-for-each-unique-example-csharp");
@@ -2214,7 +2214,7 @@ func main() {
 	ctx := context.Background()
 	tpuf := turbopuffer.NewClient(
 		// Pick the right region: https://turbopuffer.com/docs/regions
-		option.WithRegion("gcp-us-central1"),
+		option.WithRegion("aws-us-west-2"),
 	)
 
 	ns := tpuf.Namespace("query-group-by-for-each-unique-example-go")
@@ -2252,7 +2252,7 @@ public class QueryGroupByForEachUnique {
     var tpuf = TurbopufferOkHttpClient.builder()
       .fromEnv()
       // Pick the right region: https://turbopuffer.com/docs/regions
-      .region("gcp-us-central1")
+      .region("aws-us-west-2")
       .build();
 
     var ns = tpuf.namespace(
@@ -2279,7 +2279,7 @@ public class QueryGroupByForEachUnique {
 import turbopuffer
 
 tpuf = turbopuffer.Turbopuffer(
-    region="gcp-us-central1",  # pick the right region: https://turbopuffer.com/docs/regions
+    region="aws-us-west-2",  # pick the right region: https://turbopuffer.com/docs/regions
 )
 
 ns = tpuf.namespace(f'query-group-by-for-each-unique-example-py')
@@ -2298,7 +2298,7 @@ print(result.aggregation_groups)
 require "turbopuffer"
 
 tpuf = Turbopuffer::Client.new(
-  region: "gcp-us-central1", # pick the right region: https://turbopuffer.com/docs/regions
+  region: "aws-us-west-2", # pick the right region: https://turbopuffer.com/docs/regions
 )
 
 ns = tpuf.namespace("query-group-by-for-each-unique-example-rb")
@@ -2320,7 +2320,7 @@ use turbopuffer::types::{AggregateBy, GroupBy, GroupByFunction};
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // The API key is read from TURBOPUFFER_API_KEY. Create one here: https://turbopuffer.com/dashboard
     let client = Client::builder()
-        .region("gcp-us-central1") // choose best region: https://turbopuffer.com/docs/regions
+        .region("aws-us-west-2") // choose best region: https://turbopuffer.com/docs/regions
         .build()?;
 
     let ns = client.namespace("query-group-by-for-each-unique-example-rs");
@@ -2350,7 +2350,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 import { Turbopuffer } from "@turbopuffer/turbopuffer";
 
 const tpuf = new Turbopuffer({
-  region: "gcp-us-central1", // pick the right region: https://turbopuffer.com/docs/regions
+  region: "aws-us-west-2", // pick the right region: https://turbopuffer.com/docs/regions
 });
 
 const ns = tpuf.namespace(`query-group-by-for-each-unique-example-ts`);
@@ -2418,7 +2418,7 @@ For example, a standard hybrid query combining full-text and vector searches exe
 <!-- multilang -->
 ```bash
 # choose best region: https://turbopuffer.com/docs/regions
-curl https://gcp-us-central1.turbopuffer.com/v2/namespaces/query-multi-example-curl/query \
+curl https://aws-us-west-2.turbopuffer.com/v2/namespaces/query-multi-example-curl/query \
   -X POST --fail-with-body \
   -H "Authorization: Bearer $TURBOPUFFER_API_KEY" \
   -H 'Content-Type: application/json' \
@@ -2453,7 +2453,7 @@ using Turbopuffer.Models.Namespaces;
 using var tpuf = new TurbopufferClient
 {
     // Pick the right region: https://turbopuffer.com/docs/regions
-    Region = "gcp-us-central1",
+    Region = "aws-us-west-2",
 };
 
 var ns = tpuf.Namespace("query-multi-example-csharp");
@@ -2491,7 +2491,7 @@ import (
 func main() {
 	ctx := context.Background()
 	tpuf := turbopuffer.NewClient(
-		option.WithRegion("gcp-us-central1"), // choose best region: https://turbopuffer.com/docs/regions
+		option.WithRegion("aws-us-west-2"), // choose best region: https://turbopuffer.com/docs/regions
 	)
 
 	ns := tpuf.Namespace("query-multi-example-go")
@@ -2534,7 +2534,7 @@ public class QueryMulti {
   public static void main(String[] args) {
     var tpuf = TurbopufferOkHttpClient.builder()
       .fromEnv()
-      .region("gcp-us-central1") // choose best region: https://turbopuffer.com/docs/regions
+      .region("aws-us-west-2") // choose best region: https://turbopuffer.com/docs/regions
       .build();
 
     var ns = tpuf.namespace("query-multi-example-java");
@@ -2555,7 +2555,7 @@ public class QueryMulti {
 import turbopuffer
 
 tpuf = turbopuffer.Turbopuffer(
-    region="gcp-us-central1", # choose best region: https://turbopuffer.com/docs/regions
+    region="aws-us-west-2", # choose best region: https://turbopuffer.com/docs/regions
 )
 
 ns = tpuf.namespace(f'query-multi-example-py')
@@ -2578,7 +2578,7 @@ print(response.results)
 require "turbopuffer"
 
 tpuf = Turbopuffer::Client.new(
-  region: "gcp-us-central1", # choose best region: https://turbopuffer.com/docs/regions
+  region: "aws-us-west-2", # choose best region: https://turbopuffer.com/docs/regions
 )
 
 ns = tpuf.namespace("query-multi-example-rb")
@@ -2614,7 +2614,7 @@ use turbopuffer::types::{Query, RankBy};
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // The API key is read from TURBOPUFFER_API_KEY. Create one here: https://turbopuffer.com/dashboard
     let client = Client::builder()
-        .region("gcp-us-central1") // choose best region: https://turbopuffer.com/docs/regions
+        .region("aws-us-west-2") // choose best region: https://turbopuffer.com/docs/regions
         .build()?;
 
     let ns = client.namespace("query-multi-example-rs");
@@ -2639,7 +2639,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 import { Turbopuffer } from "@turbopuffer/turbopuffer";
 
 const tpuf = new Turbopuffer({
-  region: "gcp-us-central1", // choose best region: https://turbopuffer.com/docs/regions
+  region: "aws-us-west-2", // choose best region: https://turbopuffer.com/docs/regions
 });
 
 const ns = tpuf.namespace(`query-multi-example-ts`);
@@ -2680,7 +2680,7 @@ It operates on ranks rather than scores, so it can fuse results across different
 <!-- multilang -->
 ```bash
 # choose best region: https://turbopuffer.com/docs/regions
-curl https://gcp-us-central1.turbopuffer.com/v2/namespaces/query-rrf-example-curl/query \
+curl https://aws-us-west-2.turbopuffer.com/v2/namespaces/query-rrf-example-curl/query \
   -X POST --fail-with-body \
   -H "Authorization: Bearer $TURBOPUFFER_API_KEY" \
   -H 'Content-Type: application/json' \
@@ -2693,7 +2693,7 @@ curl https://gcp-us-central1.turbopuffer.com/v2/namespaces/query-rrf-example-cur
  }'
 
 # Weighted RRF: give the vector query twice the weight of the BM25 query
-curl https://gcp-us-central1.turbopuffer.com/v2/namespaces/query-rrf-example-curl/query \
+curl https://aws-us-west-2.turbopuffer.com/v2/namespaces/query-rrf-example-curl/query \
   -X POST --fail-with-body \
   -H "Authorization: Bearer $TURBOPUFFER_API_KEY" \
   -H 'Content-Type: application/json' \
@@ -2714,7 +2714,7 @@ using Turbopuffer.Models.Namespaces;
 using var tpuf = new TurbopufferClient
 {
     // Pick the right region: https://turbopuffer.com/docs/regions
-    Region = "gcp-us-central1",
+    Region = "aws-us-west-2",
 };
 
 var ns = tpuf.Namespace("query-rrf-example-csharp");
@@ -2772,7 +2772,7 @@ import (
 func main() {
 	ctx := context.Background()
 	tpuf := turbopuffer.NewClient(
-		option.WithRegion("gcp-us-central1"), // choose best region: https://turbopuffer.com/docs/regions
+		option.WithRegion("aws-us-west-2"), // choose best region: https://turbopuffer.com/docs/regions
 	)
 
 	ns := tpuf.Namespace("query-rrf-example-go")
@@ -2835,7 +2835,7 @@ public class QueryRrf {
   public static void main(String[] args) {
     var tpuf = TurbopufferOkHttpClient.builder()
       .fromEnv()
-      .region("gcp-us-central1") // choose best region: https://turbopuffer.com/docs/regions
+      .region("aws-us-west-2") // choose best region: https://turbopuffer.com/docs/regions
       .build();
 
     var ns = tpuf.namespace("query-rrf-example-java");
@@ -2868,7 +2868,7 @@ public class QueryRrf {
 import turbopuffer
 
 tpuf = turbopuffer.Turbopuffer(
-    region="gcp-us-central1",  # choose best region: https://turbopuffer.com/docs/regions
+    region="aws-us-west-2",  # choose best region: https://turbopuffer.com/docs/regions
 )
 
 ns = tpuf.namespace(f'query-rrf-example-py')
@@ -2895,7 +2895,7 @@ print(weighted_response.results)
 require "turbopuffer"
 
 tpuf = Turbopuffer::Client.new(
-  region: "gcp-us-central1", # choose best region: https://turbopuffer.com/docs/regions
+  region: "aws-us-west-2", # choose best region: https://turbopuffer.com/docs/regions
 )
 
 ns = tpuf.namespace("query-rrf-example-rb")
@@ -2927,7 +2927,7 @@ use turbopuffer::types::{Query, RankBy, RerankBy, RrfParams};
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // The API key is read from TURBOPUFFER_API_KEY. Create one here: https://turbopuffer.com/dashboard
     let client = Client::builder()
-        .region("gcp-us-central1") // choose best region: https://turbopuffer.com/docs/regions
+        .region("aws-us-west-2") // choose best region: https://turbopuffer.com/docs/regions
         .build()?;
 
     let ns = client.namespace("query-rrf-example-rs");
@@ -2968,7 +2968,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 import { Turbopuffer } from "@turbopuffer/turbopuffer";
 
 const tpuf = new Turbopuffer({
-  region: "gcp-us-central1", // choose best region: https://turbopuffer.com/docs/regions
+  region: "aws-us-west-2", // choose best region: https://turbopuffer.com/docs/regions
 });
 
 const ns = tpuf.namespace(`query-rrf-example-ts`);
@@ -3049,7 +3049,7 @@ Pass a query as an array of vectors with `ANN` to rank documents with late inter
 ```bash
 # choose best region: https://turbopuffer.com/docs/regions
 # Each query vector contributes the distance to its nearest document vector; the document score is their sum.
-curl https://gcp-us-central1.turbopuffer.com/v2/namespaces/query-late-interaction-example-curl/query \
+curl https://aws-us-west-2.turbopuffer.com/v2/namespaces/query-late-interaction-example-curl/query \
   -X POST --fail-with-body \
   -H "Authorization: Bearer $TURBOPUFFER_API_KEY" \
   -H 'Content-Type: application/json' \
@@ -3076,7 +3076,7 @@ using var tpuf = new TurbopufferClient
     // ApiKey = "...",
 
     // Pick the right region: https://turbopuffer.com/docs/regions
-    Region = "gcp-us-central1",
+    Region = "aws-us-west-2",
 };
 
 var ns = tpuf.Namespace("query-late-interaction-example-csharp");
@@ -3112,7 +3112,7 @@ func main() {
 		// API tokens are created in the dashboard: https://turbopuffer.com/dashboard
 		option.WithAPIKey(os.Getenv("TURBOPUFFER_API_KEY")),
 		// Pick the right region: https://turbopuffer.com/docs/regions
-		option.WithRegion("gcp-us-central1"),
+		option.WithRegion("aws-us-west-2"),
 	)
 
 	ns := tpuf.Namespace("query-late-interaction-example-go")
@@ -3148,7 +3148,7 @@ public class QueryLateInteraction {
       .fromEnv()
       // API tokens are created in the dashboard: https://turbopuffer.com/dashboard
       .apiKey(System.getenv("TURBOPUFFER_API_KEY"))
-      .region("gcp-us-central1") // choose best region: https://turbopuffer.com/docs/regions
+      .region("aws-us-west-2") // choose best region: https://turbopuffer.com/docs/regions
       .build();
 
     var ns = tpuf.namespace("query-late-interaction-example-java");
@@ -3173,7 +3173,7 @@ tpuf = turbopuffer.Turbopuffer(
     # API tokens are created in the dashboard: https://turbopuffer.com/dashboard
     api_key=os.getenv("TURBOPUFFER_API_KEY"),
     # Pick the right region: https://turbopuffer.com/docs/regions
-    region="gcp-us-central1",
+    region="aws-us-west-2",
 )
 
 ns = tpuf.namespace(f'query-late-interaction-example-py')
@@ -3194,7 +3194,7 @@ tpuf = Turbopuffer::Client.new(
   # API tokens are created in the dashboard: https://turbopuffer.com/dashboard
   api_key: ENV["TURBOPUFFER_API_KEY"],
   # Pick the right region: https://turbopuffer.com/docs/regions
-  region: "gcp-us-central1",
+  region: "aws-us-west-2",
 )
 
 ns = tpuf.namespace("query-late-interaction-example-rb")
@@ -3217,7 +3217,7 @@ use turbopuffer::types::RankBy;
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // The API key is read from TURBOPUFFER_API_KEY. Create one here: https://turbopuffer.com/dashboard
     let client = Client::builder()
-        .region("gcp-us-central1") // choose best region: https://turbopuffer.com/docs/regions
+        .region("aws-us-west-2") // choose best region: https://turbopuffer.com/docs/regions
         .build()?;
 
     let ns = client.namespace("query-late-interaction-example-rs");
@@ -3243,7 +3243,7 @@ const tpuf = new Turbopuffer({
   // API tokens are created in the dashboard: https://turbopuffer.com/dashboard
   apiKey: process.env.TURBOPUFFER_API_KEY,
   // Pick the right region: https://turbopuffer.com/docs/regions
-  region: "gcp-us-central1",
+  region: "aws-us-west-2",
 });
 
 const ns = tpuf.namespace(`query-late-interaction-example-ts`);
@@ -3273,7 +3273,7 @@ five times in the results:
 <!-- multilang -->
 ```bash
 # choose best region: https://turbopuffer.com/docs/regions
-curl https://gcp-us-central1.turbopuffer.com/v2/namespaces/query-limit-per-example-curl/query \
+curl https://aws-us-west-2.turbopuffer.com/v2/namespaces/query-limit-per-example-curl/query \
   -X POST --fail-with-body \
   -H "Authorization: Bearer $TURBOPUFFER_API_KEY" \
   -H 'Content-Type: application/json' \
@@ -3296,7 +3296,7 @@ using Turbopuffer.Models.Namespaces;
 using var tpuf = new TurbopufferClient
 {
     // Pick the right region: https://turbopuffer.com/docs/regions
-    Region = "gcp-us-central1",
+    Region = "aws-us-west-2",
 };
 
 var ns = tpuf.Namespace("query-limit-per-example-csharp");
@@ -3334,7 +3334,7 @@ import (
 func main() {
 	ctx := context.Background()
 	tpuf := turbopuffer.NewClient(
-		option.WithRegion("gcp-us-central1"), // choose best region: https://turbopuffer.com/docs/regions
+		option.WithRegion("aws-us-west-2"), // choose best region: https://turbopuffer.com/docs/regions
 	)
 
 	ns := tpuf.Namespace("query-limit-per-example-go")
@@ -3374,7 +3374,7 @@ public class QueryLimitPer {
   public static void main(String[] args) {
     var tpuf = TurbopufferOkHttpClient.builder()
       .fromEnv()
-      .region("gcp-us-central1") // choose best region: https://turbopuffer.com/docs/regions
+      .region("aws-us-west-2") // choose best region: https://turbopuffer.com/docs/regions
       .build();
 
     var ns = tpuf.namespace("query-limit-per-example-java");
@@ -3400,7 +3400,7 @@ public class QueryLimitPer {
 import turbopuffer
 
 tpuf = turbopuffer.Turbopuffer(
-    region='gcp-us-central1', # choose best region: https://turbopuffer.com/docs/regions
+    region='aws-us-west-2', # choose best region: https://turbopuffer.com/docs/regions
 )
 
 ns = tpuf.namespace(f'query-limit-per-example-py')
@@ -3420,7 +3420,7 @@ print(result.rows)
 require "turbopuffer"
 
 tpuf = Turbopuffer::Client.new(
-  region: "gcp-us-central1", # choose best region: https://turbopuffer.com/docs/regions
+  region: "aws-us-west-2", # choose best region: https://turbopuffer.com/docs/regions
 )
 
 ns = tpuf.namespace("query-limit-per-example-rb")
@@ -3445,7 +3445,7 @@ use turbopuffer::types::{Limit, LimitPer, RankBy};
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // The API key is read from TURBOPUFFER_API_KEY. Create one here: https://turbopuffer.com/dashboard
     let client = Client::builder()
-        .region("gcp-us-central1") // choose best region: https://turbopuffer.com/docs/regions
+        .region("aws-us-west-2") // choose best region: https://turbopuffer.com/docs/regions
         .build()?;
 
     let ns = client.namespace("query-limit-per-example-rs");
@@ -3467,7 +3467,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 import { Turbopuffer } from "@turbopuffer/turbopuffer";
 
 const tpuf = new Turbopuffer({
-  region: "gcp-us-central1", // choose best region: https://turbopuffer.com/docs/regions
+  region: "aws-us-west-2", // choose best region: https://turbopuffer.com/docs/regions
 });
 
 const ns = tpuf.namespace(`query-limit-per-example-ts`);
@@ -3527,7 +3527,7 @@ using Turbopuffer.Models.Namespaces;
 using var tpuf = new TurbopufferClient
 {
     // Pick the right region: https://turbopuffer.com/docs/regions
-    Region = "gcp-us-central1",
+    Region = "aws-us-west-2",
 };
 
 var ns = tpuf.Namespace("query-pagination-example-csharp");
@@ -3579,7 +3579,7 @@ import (
 func main() {
 	ctx := context.Background()
 	tpuf := turbopuffer.NewClient(
-		option.WithRegion("gcp-us-central1"), // choose best region: https://turbopuffer.com/docs/regions
+		option.WithRegion("aws-us-west-2"), // choose best region: https://turbopuffer.com/docs/regions
 	)
 
 	ns := tpuf.Namespace("query-pagination-example-go")
@@ -3632,7 +3632,7 @@ public class QueryPagination {
   public static void main(String[] args) {
     var tpuf = TurbopufferOkHttpClient.builder()
       .fromEnv()
-      .region("gcp-us-central1") // choose best region: https://turbopuffer.com/docs/regions
+      .region("aws-us-west-2") // choose best region: https://turbopuffer.com/docs/regions
       .build();
 
     var ns = tpuf.namespace("query-pagination-example-java");
@@ -3673,7 +3673,7 @@ from turbopuffer.types import Filter
 from typing import List
 
 tpuf = turbopuffer.Turbopuffer(
-    region='gcp-us-central1', # choose best region: https://turbopuffer.com/docs/regions
+    region='aws-us-west-2', # choose best region: https://turbopuffer.com/docs/regions
 )
 
 ns = tpuf.namespace(f'query-pagination-example-py')
@@ -3700,7 +3700,7 @@ while True:
 require "turbopuffer"
 
 tpuf = Turbopuffer::Client.new(
-  region: "gcp-us-central1", # choose best region: https://turbopuffer.com/docs/regions
+  region: "aws-us-west-2", # choose best region: https://turbopuffer.com/docs/regions
 )
 
 ns = tpuf.namespace("query-pagination-example-rb")
@@ -3740,7 +3740,7 @@ use turbopuffer::types::{Filter, RankBy, RankByAttributeOrder};
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // The API key is read from TURBOPUFFER_API_KEY. Create one here: https://turbopuffer.com/dashboard
     let client = Client::builder()
-        .region("gcp-us-central1") // choose best region: https://turbopuffer.com/docs/regions
+        .region("aws-us-west-2") // choose best region: https://turbopuffer.com/docs/regions
         .build()?;
 
     let ns = client.namespace("query-pagination-example-rs");
@@ -3779,7 +3779,7 @@ import { Turbopuffer } from "@turbopuffer/turbopuffer";
 import { Filter } from "@turbopuffer/turbopuffer/resources";
 
 const tpuf = new Turbopuffer({
-  region: "gcp-us-central1", // choose best region: https://turbopuffer.com/docs/regions
+  region: "aws-us-west-2", // choose best region: https://turbopuffer.com/docs/regions
 });
 
 const ns = tpuf.namespace(`query-pagination-example-ts`);
@@ -3826,7 +3826,7 @@ documents matching the filters and can be significantly higher than ANN queries.
 <!-- multilang -->
 ```bash
 # choose best region: https://turbopuffer.com/docs/regions
-curl https://gcp-us-central1.turbopuffer.com/v2/namespaces/query-knn-example-curl/query \
+curl https://aws-us-west-2.turbopuffer.com/v2/namespaces/query-knn-example-curl/query \
   -X POST --fail-with-body \
   -H "Authorization: Bearer $TURBOPUFFER_API_KEY" \
   -H 'Content-Type: application/json' \
@@ -3866,7 +3866,7 @@ using var tpuf = new TurbopufferClient
     // ApiKey = "...",
 
     // Pick the right region: https://turbopuffer.com/docs/regions
-    Region = "gcp-us-central1",
+    Region = "aws-us-west-2",
 };
 
 var ns = tpuf.Namespace("query-knn-example-csharp");
@@ -3905,7 +3905,7 @@ func main() {
 	tpuf := turbopuffer.NewClient(
 		// API tokens are created in the dashboard: https://turbopuffer.com/dashboard
 		option.WithAPIKey(os.Getenv("TURBOPUFFER_API_KEY")),
-		option.WithRegion("gcp-us-central1"), // choose best region: https://turbopuffer.com/docs/regions
+		option.WithRegion("aws-us-west-2"), // choose best region: https://turbopuffer.com/docs/regions
 	)
 
 	ns := tpuf.Namespace("query-knn-example-go")
@@ -3947,7 +3947,7 @@ public class QueryKnn {
       .fromEnv()
       // API tokens are created in the dashboard: https://turbopuffer.com/dashboard
       .apiKey(System.getenv("TURBOPUFFER_API_KEY"))
-      .region("gcp-us-central1") // choose best region: https://turbopuffer.com/docs/regions
+      .region("aws-us-west-2") // choose best region: https://turbopuffer.com/docs/regions
       .build();
 
     var ns = tpuf.namespace("query-knn-example-java");
@@ -3977,7 +3977,7 @@ import os
 tpuf = turbopuffer.Turbopuffer(
     # API tokens are created in the dashboard: https://turbopuffer.com/dashboard
     api_key=os.getenv("TURBOPUFFER_API_KEY"),
-    region="gcp-us-central1", # choose best region: https://turbopuffer.com/docs/regions
+    region="aws-us-west-2", # choose best region: https://turbopuffer.com/docs/regions
 )
 
 ns = tpuf.namespace(f'query-knn-example-py')
@@ -4003,7 +4003,7 @@ require "turbopuffer"
 tpuf = Turbopuffer::Client.new(
   # API tokens are created in the dashboard: https://turbopuffer.com/dashboard
   api_key: ENV["TURBOPUFFER_API_KEY"],
-  region: "gcp-us-central1", # choose best region: https://turbopuffer.com/docs/regions
+  region: "aws-us-west-2", # choose best region: https://turbopuffer.com/docs/regions
 )
 
 ns = tpuf.namespace("query-knn-example-rb")
@@ -4038,7 +4038,7 @@ use turbopuffer::types::{Filter, RankBy};
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // The API key is read from TURBOPUFFER_API_KEY. Create one here: https://turbopuffer.com/dashboard
     let client = Client::builder()
-        .region("gcp-us-central1") // choose best region: https://turbopuffer.com/docs/regions
+        .region("aws-us-west-2") // choose best region: https://turbopuffer.com/docs/regions
         .build()?;
 
     let ns = client.namespace("query-knn-example-rs");
@@ -4069,7 +4069,7 @@ import { Turbopuffer } from "@turbopuffer/turbopuffer";
 const tpuf = new Turbopuffer({
   // API tokens are created in the dashboard: https://turbopuffer.com/dashboard
   apiKey: process.env.TURBOPUFFER_API_KEY,
-  region: "gcp-us-central1", // choose best region: https://turbopuffer.com/docs/regions
+  region: "aws-us-west-2", // choose best region: https://turbopuffer.com/docs/regions
 });
 
 const ns = tpuf.namespace(`query-knn-example-ts`);

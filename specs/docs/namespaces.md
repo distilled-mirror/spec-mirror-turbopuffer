@@ -65,7 +65,7 @@ A cursor for pagination. Pass this value as the `cursor` parameter in the next r
 ```bash
 # choose best region: https://turbopuffer.com/docs/regions
 # List the namespaces whose names start with "products-"
-curl "https://gcp-us-central1.turbopuffer.com/v1/namespaces?prefix=products-&page_size=50" \
+curl "https://aws-us-west-2.turbopuffer.com/v1/namespaces?prefix=products-&page_size=50" \
   --fail-with-body \
   -H "Authorization: Bearer $TURBOPUFFER_API_KEY"
 
@@ -94,7 +94,7 @@ using Turbopuffer.Models;
 using var tpuf = new TurbopufferClient
 {
     // Pick the right region: https://turbopuffer.com/docs/regions
-    Region = "gcp-us-central1",
+    Region = "aws-us-west-2",
 };
 
 // List the namespaces whose names start with "products-"
@@ -120,7 +120,7 @@ import (
 func main() {
 	ctx := context.Background()
 	tpuf := turbopuffer.NewClient(
-		option.WithRegion("gcp-us-central1"), // choose best region: https://turbopuffer.com/docs/regions
+		option.WithRegion("aws-us-west-2"), // choose best region: https://turbopuffer.com/docs/regions
 	)
 
 	// List the namespaces whose names start with "products-"
@@ -146,7 +146,7 @@ public class Namespaces {
   public static void main(String[] args) {
     var tpuf = TurbopufferOkHttpClient.builder()
       .fromEnv()
-      .region("gcp-us-central1") // choose best region: https://turbopuffer.com/docs/regions
+      .region("aws-us-west-2") // choose best region: https://turbopuffer.com/docs/regions
       .build();
 
     // List the namespaces whose names start with "products-"
@@ -161,7 +161,7 @@ public class Namespaces {
 import turbopuffer
 
 tpuf = turbopuffer.Turbopuffer(
-    region='gcp-us-central1', # choose best region: https://turbopuffer.com/docs/regions
+    region='aws-us-west-2', # choose best region: https://turbopuffer.com/docs/regions
 )
 
 # List the namespaces whose names start with "products-"
@@ -173,7 +173,7 @@ for namespace in namespaces:
 require "turbopuffer"
 
 tpuf = Turbopuffer::Client.new(
-  region: "gcp-us-central1", # choose best region: https://turbopuffer.com/docs/regions
+  region: "aws-us-west-2", # choose best region: https://turbopuffer.com/docs/regions
 )
 
 # List the namespaces whose names start with "products-"
@@ -190,7 +190,7 @@ use turbopuffer::Client;
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // The API key is read from TURBOPUFFER_API_KEY. Create one here: https://turbopuffer.com/dashboard
     let client = Client::builder()
-        .region("gcp-us-central1") // choose best region: https://turbopuffer.com/docs/regions
+        .region("aws-us-west-2") // choose best region: https://turbopuffer.com/docs/regions
         .build()?;
 
     // List the namespaces whose names start with "products-"
@@ -206,7 +206,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 import { Turbopuffer } from "@turbopuffer/turbopuffer";
 
 const tpuf = new Turbopuffer({
-  region: "gcp-us-central1", // choose best region: https://turbopuffer.com/docs/regions
+  region: "aws-us-west-2", // choose best region: https://turbopuffer.com/docs/regions
 });
 
 // List the namespaces whose names start with "products-"

@@ -62,7 +62,7 @@ The server may return a sync response, for efficiency or load reasons.
 
 <!-- multilang -->
 ```bash
-curl https://gcp-us-central1.turbopuffer.com/v2/namespaces/asyncreq-dst-curl \
+curl https://aws-us-west-2.turbopuffer.com/v2/namespaces/asyncreq-dst-curl \
   -X POST --fail-with-body --include \
   -H "Authorization: Bearer $TURBOPUFFER_API_KEY" \
   -H 'Prefer: respond-async' \
@@ -75,7 +75,7 @@ curl https://gcp-us-central1.turbopuffer.com/v2/namespaces/asyncreq-dst-curl \
 #
 #   {"token": "tpuf-abc123"}
 
-curl https://gcp-us-central1.turbopuffer.com/v1/namespaces/asyncreq-dst-curl/operations/tpuf-abc123 \
+curl https://aws-us-west-2.turbopuffer.com/v1/namespaces/asyncreq-dst-curl/operations/tpuf-abc123 \
   -X GET --fail-with-body \
   -H "Authorization: Bearer $TURBOPUFFER_API_KEY"
 # Response (while running):
@@ -104,7 +104,7 @@ using System;
 using Turbopuffer;
 using Turbopuffer.Models.Namespaces;
 
-using var tpuf = new TurbopufferClient{ Region = "gcp-us-central1" };
+using var tpuf = new TurbopufferClient{ Region = "aws-us-west-2" };
 
 var ns = tpuf.Namespace("asyncreq-dst-csharp");
 
@@ -132,7 +132,7 @@ import (
 
 func main() {
 	ctx := context.Background()
-	tpuf := turbopuffer.NewClient(option.WithRegion("gcp-us-central1"))
+	tpuf := turbopuffer.NewClient(option.WithRegion("aws-us-west-2"))
 	ns := tpuf.Namespace("asyncreq-dst-go")
 
 	// Allow up to 30 minutes for the call to complete.
@@ -161,7 +161,7 @@ import java.util.*;
 public class AsyncRequest {
 
   public static void main(String[] args) {
-    var tpuf = TurbopufferOkHttpClient.builder().fromEnv().region("gcp-us-central1").build();
+    var tpuf = TurbopufferOkHttpClient.builder().fromEnv().region("aws-us-west-2").build();
     var ns = tpuf.namespace("asyncreq-dst-java");
 
     // Allow up to 30 minutes for the call to complete.
@@ -177,7 +177,7 @@ public class AsyncRequest {
 ```python
 import turbopuffer
 
-tpuf = turbopuffer.Turbopuffer(region='gcp-us-central1')
+tpuf = turbopuffer.Turbopuffer(region='aws-us-west-2')
 ns = tpuf.namespace(f'asyncreq-dst-py')
 
 # Allow up to 30 minutes for the call to complete.
@@ -189,7 +189,7 @@ ns.copy_from(
 ```ruby
 require "turbopuffer"
 
-tpuf = Turbopuffer::Client.new(region: "gcp-us-central1")
+tpuf = Turbopuffer::Client.new(region: "aws-us-west-2")
 ns = tpuf.namespace("asyncreq-dst-rb")
 
 # Allow up to 30 minutes for the call to complete.
@@ -207,7 +207,7 @@ use turbopuffer::Client;
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // The API key is read from TURBOPUFFER_API_KEY. Create one here: https://turbopuffer.com/dashboard
     let client = Client::builder()
-        .region("gcp-us-central1") // choose best region: https://turbopuffer.com/docs/regions
+        .region("aws-us-west-2") // choose best region: https://turbopuffer.com/docs/regions
         .build()?;
 
     let ns = client.namespace("asyncreq-dst-rs");
@@ -224,7 +224,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 ```typescript
 import { Turbopuffer } from "@turbopuffer/turbopuffer";
 
-const tpuf = new Turbopuffer({region: "gcp-us-central1"});
+const tpuf = new Turbopuffer({region: "aws-us-west-2"});
 const ns = tpuf.namespace(`asyncreq-dst-ts`);
 
 // Allow up to 30 minutes for the call to complete.

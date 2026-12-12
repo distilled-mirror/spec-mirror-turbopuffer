@@ -666,7 +666,7 @@ fail with an HTTP 400 error.
 <!-- multilang -->
 ```bash
 # choose best region: https://turbopuffer.com/docs/regions
-curl https://gcp-us-central1.turbopuffer.com/v2/namespaces/write-upsert-row-example-curl \
+curl https://aws-us-west-2.turbopuffer.com/v2/namespaces/write-upsert-row-example-curl \
   -X POST --fail-with-body \
   -H "Authorization: Bearer $TURBOPUFFER_API_KEY" \
   -H 'Content-Type: application/json' \
@@ -711,7 +711,7 @@ using Turbopuffer.Models.Namespaces;
 using var tpuf = new TurbopufferClient
 {
     // Pick the right region: https://turbopuffer.com/docs/regions
-    Region = "gcp-us-central1",
+    Region = "aws-us-west-2",
 };
 
 var ns = tpuf.Namespace("write-upsert-row-example-csharp");
@@ -755,7 +755,7 @@ func main() {
 	tpuf := turbopuffer.NewClient(
 		// API tokens are created in the dashboard: https://turbopuffer.com/dashboard
 		option.WithAPIKey(os.Getenv("TURBOPUFFER_API_KEY")),
-		option.WithRegion("gcp-us-central1"), // choose best region: https://turbopuffer.com/docs/regions
+		option.WithRegion("aws-us-west-2"), // choose best region: https://turbopuffer.com/docs/regions
 	)
 
 	ns := tpuf.Namespace("write-upsert-row-example-go")
@@ -807,7 +807,7 @@ public class WriteUpsertRow {
   public static void main(String[] args) {
     var tpuf = TurbopufferOkHttpClient.builder()
       .fromEnv()
-      .region("gcp-us-central1") // choose best region: https://turbopuffer.com/docs/regions
+      .region("aws-us-west-2") // choose best region: https://turbopuffer.com/docs/regions
       .build();
 
     var ns = tpuf.namespace("write-upsert-row-example-java");
@@ -843,7 +843,7 @@ public class WriteUpsertRow {
 import turbopuffer
 
 tpuf = turbopuffer.Turbopuffer(
-    region='gcp-us-central1', # choose best region: https://turbopuffer.com/docs/regions
+    region='aws-us-west-2', # choose best region: https://turbopuffer.com/docs/regions
 )
 
 ns = tpuf.namespace(f'write-upsert-row-example-py')
@@ -878,7 +878,7 @@ ns.write(
 require "turbopuffer"
 
 tpuf = Turbopuffer::Client.new(
-  region: "gcp-us-central1", # choose best region: https://turbopuffer.com/docs/regions
+  region: "aws-us-west-2", # choose best region: https://turbopuffer.com/docs/regions
 )
 
 ns = tpuf.namespace("write-upsert-row-example-rb")
@@ -917,7 +917,7 @@ use turbopuffer::types::{DistanceMetric, Row};
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // The API key is read from TURBOPUFFER_API_KEY. Create one here: https://turbopuffer.com/dashboard
     let client = Client::builder()
-        .region("gcp-us-central1") // choose best region: https://turbopuffer.com/docs/regions
+        .region("aws-us-west-2") // choose best region: https://turbopuffer.com/docs/regions
         .build()?;
 
     let ns = client.namespace("write-upsert-row-example-rs");
@@ -947,7 +947,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 import { Turbopuffer } from "@turbopuffer/turbopuffer";
 
 const tpuf = new Turbopuffer({
-  region: "gcp-us-central1", // choose best region: https://turbopuffer.com/docs/regions
+  region: "aws-us-west-2", // choose best region: https://turbopuffer.com/docs/regions
 });
 
 const ns = tpuf.namespace(`write-upsert-row-example-ts`);
@@ -994,7 +994,7 @@ An example of (1), (2), and (3):
 ```bash
 # Make a POST request using curl
 # choose best region: https://turbopuffer.com/docs/regions
-curl https://gcp-us-central1.turbopuffer.com/v2/namespaces/write-schema-example-curl \
+curl https://aws-us-west-2.turbopuffer.com/v2/namespaces/write-schema-example-curl \
   -X POST --fail-with-body \
   -H "Authorization: Bearer $TURBOPUFFER_API_KEY" \
   -H 'Content-Type: application/json' \
@@ -1030,7 +1030,7 @@ using Turbopuffer.Models.Namespaces;
 using var tpuf = new TurbopufferClient
 {
     // Pick the right region: https://turbopuffer.com/docs/regions
-    Region = "gcp-us-central1",
+    Region = "aws-us-west-2",
 };
 
 var ns = tpuf.Namespace("write-schema-example-csharp");
@@ -1086,7 +1086,7 @@ import (
 func main() {
 	ctx := context.Background()
 	tpuf := turbopuffer.NewClient(
-		option.WithRegion("gcp-us-central1"), // choose best region: https://turbopuffer.com/docs/regions
+		option.WithRegion("aws-us-west-2"), // choose best region: https://turbopuffer.com/docs/regions
 	)
 
 	ns := tpuf.Namespace("write-schema-example-go")
@@ -1133,7 +1133,7 @@ public class WriteSchema {
   public static void main(String[] args) {
     var tpuf = TurbopufferOkHttpClient.builder()
       .fromEnv()
-      .region("gcp-us-central1") // choose best region: https://turbopuffer.com/docs/regions
+      .region("aws-us-west-2") // choose best region: https://turbopuffer.com/docs/regions
       .build();
 
     var ns = tpuf.namespace("write-schema-example-java");
@@ -1184,7 +1184,7 @@ public class WriteSchema {
 import turbopuffer
 
 tpuf = turbopuffer.Turbopuffer(
-    region='gcp-us-central1', # choose best region: https://turbopuffer.com/docs/regions
+    region='aws-us-west-2', # choose best region: https://turbopuffer.com/docs/regions
 )
 
 ns = tpuf.namespace(f'write-schema-example-py')
@@ -1216,7 +1216,7 @@ ns.write(
 require "turbopuffer"
 
 tpuf = Turbopuffer::Client.new(
-  region: "gcp-us-central1", # choose best region: https://turbopuffer.com/docs/regions
+  region: "aws-us-west-2", # choose best region: https://turbopuffer.com/docs/regions
 )
 
 ns = tpuf.namespace("write-schema-example-rb")
@@ -1252,7 +1252,7 @@ use turbopuffer::types::{AttributeSchemaConfig, DistanceMetric, Row};
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // The API key is read from TURBOPUFFER_API_KEY. Create one here: https://turbopuffer.com/dashboard
     let client = Client::builder()
-        .region("gcp-us-central1") // choose best region: https://turbopuffer.com/docs/regions
+        .region("aws-us-west-2") // choose best region: https://turbopuffer.com/docs/regions
         .build()?;
 
     let ns = client.namespace("write-schema-example-rs");
@@ -1290,7 +1290,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 import { Turbopuffer } from "@turbopuffer/turbopuffer";
 
 const tpuf = new Turbopuffer({
-  region: "gcp-us-central1", // choose best region: https://turbopuffer.com/docs/regions
+  region: "aws-us-west-2", // choose best region: https://turbopuffer.com/docs/regions
 });
 
 const ns = tpuf.namespace(`write-schema-example-ts`);
@@ -1333,7 +1333,7 @@ fail with an HTTP 400 error.
 ```bash
 # Make a POST request using curl
 # choose best region: https://turbopuffer.com/docs/regions
-curl https://gcp-us-central1.turbopuffer.com/v2/namespaces/write-upsert-columns-example-curl \
+curl https://aws-us-west-2.turbopuffer.com/v2/namespaces/write-upsert-columns-example-curl \
   -X POST --fail-with-body \
   -H "Authorization: Bearer $TURBOPUFFER_API_KEY" \
   -H 'Content-Type: application/json' \
@@ -1369,7 +1369,7 @@ using Turbopuffer.Models.Namespaces;
 using var tpuf = new TurbopufferClient
 {
     // Pick the right region: https://turbopuffer.com/docs/regions
-    Region = "gcp-us-central1",
+    Region = "aws-us-west-2",
 };
 
 var ns = tpuf.Namespace("write-upsert-columns-example-csharp");
@@ -1428,7 +1428,7 @@ func main() {
 	tpuf := turbopuffer.NewClient(
 		// API tokens are created in the dashboard: https://turbopuffer.com/dashboard
 		option.WithAPIKey(os.Getenv("TURBOPUFFER_API_KEY")),
-		option.WithRegion("gcp-us-central1"), // choose best region: https://turbopuffer.com/docs/regions
+		option.WithRegion("aws-us-west-2"), // choose best region: https://turbopuffer.com/docs/regions
 	)
 
 	ns := tpuf.Namespace("write-upsert-columns-example-go")
@@ -1471,7 +1471,7 @@ public class WriteUpsertColumns {
   public static void main(String[] args) {
     var tpuf = TurbopufferOkHttpClient.builder()
       .fromEnv()
-      .region("gcp-us-central1") // choose best region: https://turbopuffer.com/docs/regions
+      .region("aws-us-west-2") // choose best region: https://turbopuffer.com/docs/regions
       .build();
 
     var ns = tpuf.namespace("write-upsert-columns-example-java");
@@ -1513,7 +1513,7 @@ public class WriteUpsertColumns {
 import turbopuffer
 
 tpuf = turbopuffer.Turbopuffer(
-    region='gcp-us-central1', # choose best region: https://turbopuffer.com/docs/regions
+    region='aws-us-west-2', # choose best region: https://turbopuffer.com/docs/regions
 )
 
 ns = tpuf.namespace(f'write-upsert-columns-example-py')
@@ -1539,7 +1539,7 @@ ns.write(
 require "turbopuffer"
 
 tpuf = Turbopuffer::Client.new(
-  region: "gcp-us-central1", # choose best region: https://turbopuffer.com/docs/regions
+  region: "aws-us-west-2", # choose best region: https://turbopuffer.com/docs/regions
 )
 
 ns = tpuf.namespace("write-upsert-columns-example-rb")
@@ -1569,7 +1569,7 @@ use turbopuffer::types::{Columns, DistanceMetric};
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // The API key is read from TURBOPUFFER_API_KEY. Create one here: https://turbopuffer.com/dashboard
     let client = Client::builder()
-        .region("gcp-us-central1") // choose best region: https://turbopuffer.com/docs/regions
+        .region("aws-us-west-2") // choose best region: https://turbopuffer.com/docs/regions
         .build()?;
 
     let ns = client.namespace("write-upsert-columns-example-rs");
@@ -1606,7 +1606,7 @@ import { Turbopuffer } from "@turbopuffer/turbopuffer";
 const tpuf = new Turbopuffer({
   // API tokens are created in the dashboard: https://turbopuffer.com/dashboard
   apiKey: process.env.TURBOPUFFER_API_KEY,
-  region: "gcp-us-central1", // choose best region: https://turbopuffer.com/docs/regions
+  region: "aws-us-west-2", // choose best region: https://turbopuffer.com/docs/regions
 });
 
 const ns = tpuf.namespace(`write-upsert-columns-example-ts`);
@@ -1676,7 +1676,7 @@ Two common patterns:
 <!-- multilang -->
 ```bash
 # choose best region: https://turbopuffer.com/docs/regions
-curl https://gcp-us-central1.turbopuffer.com/v2/namespaces/write-conditional-example-curl \
+curl https://aws-us-west-2.turbopuffer.com/v2/namespaces/write-conditional-example-curl \
   -X POST --fail-with-body \
   -H "Authorization: Bearer $TURBOPUFFER_API_KEY" \
   -H 'Content-Type: application/json' \
@@ -1699,7 +1699,7 @@ curl https://gcp-us-central1.turbopuffer.com/v2/namespaces/write-conditional-exa
 }'
 
 # choose best region: https://turbopuffer.com/docs/regions
-curl https://gcp-us-central1.turbopuffer.com/v2/namespaces/write-conditional-example-curl \
+curl https://aws-us-west-2.turbopuffer.com/v2/namespaces/write-conditional-example-curl \
   -X POST --fail-with-body \
   -H "Authorization: Bearer $TURBOPUFFER_API_KEY" \
   -H 'Content-Type: application/json' \
@@ -1748,7 +1748,7 @@ using Turbopuffer.Models.Namespaces;
 using var tpuf = new TurbopufferClient
 {
     // Pick the right region: https://turbopuffer.com/docs/regions
-    Region = "gcp-us-central1",
+    Region = "aws-us-west-2",
 };
 
 var ns = tpuf.Namespace("write-conditional-example-csharp");
@@ -1830,7 +1830,7 @@ import (
 func main() {
 	ctx := context.Background()
 	tpuf := turbopuffer.NewClient(
-		option.WithRegion("gcp-us-central1"), // choose best region: https://turbopuffer.com/docs/regions
+		option.WithRegion("aws-us-west-2"), // choose best region: https://turbopuffer.com/docs/regions
 	)
 
 	ns := tpuf.Namespace("write-conditional-example-go")
@@ -1916,7 +1916,7 @@ public class WriteConditional {
   public static void main(String[] args) {
     var tpuf = TurbopufferOkHttpClient.builder()
       .fromEnv()
-      .region("gcp-us-central1") // choose best region: https://turbopuffer.com/docs/regions
+      .region("aws-us-west-2") // choose best region: https://turbopuffer.com/docs/regions
       .build();
 
     var ns = tpuf.namespace("write-conditional-example-java");
@@ -1990,7 +1990,7 @@ public class WriteConditional {
 import turbopuffer
 
 tpuf = turbopuffer.Turbopuffer(
-    region='gcp-us-central1', # choose best region: https://turbopuffer.com/docs/regions
+    region='aws-us-west-2', # choose best region: https://turbopuffer.com/docs/regions
 )
 
 ns = tpuf.namespace(f'write-conditional-example-py')
@@ -2048,7 +2048,7 @@ print(results.rows)
 require "turbopuffer"
 
 tpuf = Turbopuffer::Client.new(
-  region: "gcp-us-central1", # choose best region: https://turbopuffer.com/docs/regions
+  region: "aws-us-west-2", # choose best region: https://turbopuffer.com/docs/regions
 )
 
 ns = tpuf.namespace("write-conditional-example-rb")
@@ -2115,7 +2115,7 @@ use turbopuffer::types::{DistanceMetric, ExprRefNew, Filter, RankBy, RankByAttri
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // The API key is read from TURBOPUFFER_API_KEY. Create one here: https://turbopuffer.com/dashboard
     let client = Client::builder()
-        .region("gcp-us-central1") // choose best region: https://turbopuffer.com/docs/regions
+        .region("aws-us-west-2") // choose best region: https://turbopuffer.com/docs/regions
         .build()?;
 
     let ns = client.namespace("write-conditional-example-rs");
@@ -2175,7 +2175,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 import { Turbopuffer } from "@turbopuffer/turbopuffer";
 
 const tpuf = new Turbopuffer({
-  region: "gcp-us-central1", // choose best region: https://turbopuffer.com/docs/regions
+  region: "aws-us-west-2", // choose best region: https://turbopuffer.com/docs/regions
 });
 
 const ns = tpuf.namespace(`write-conditional-example-ts`);
@@ -2259,7 +2259,7 @@ Note that patches to any deleted rows are ignored.
 <!-- multilang -->
 ```bash
 # choose best region: https://turbopuffer.com/docs/regions
-curl https://gcp-us-central1.turbopuffer.com/v2/namespaces/write-delete-by-filter-example-curl \
+curl https://aws-us-west-2.turbopuffer.com/v2/namespaces/write-delete-by-filter-example-curl \
   -X POST --fail-with-body \
   -H "Authorization: Bearer $TURBOPUFFER_API_KEY" \
   -H 'Content-Type: application/json' \
@@ -2272,7 +2272,7 @@ curl https://gcp-us-central1.turbopuffer.com/v2/namespaces/write-delete-by-filte
 }'
 
 # choose best region: https://turbopuffer.com/docs/regions
-curl https://gcp-us-central1.turbopuffer.com/v2/namespaces/write-delete-by-filter-example-curl \
+curl https://aws-us-west-2.turbopuffer.com/v2/namespaces/write-delete-by-filter-example-curl \
   -X POST --fail-with-body \
   -H "Authorization: Bearer $TURBOPUFFER_API_KEY" \
   -H 'Content-Type: application/json' \
@@ -2303,7 +2303,7 @@ using Turbopuffer.Models.Namespaces;
 using var tpuf = new TurbopufferClient
 {
     // Pick the right region: https://turbopuffer.com/docs/regions
-    Region = "gcp-us-central1",
+    Region = "aws-us-west-2",
 };
 
 var ns = tpuf.Namespace("write-delete-by-filter-example-csharp");
@@ -2345,7 +2345,7 @@ import (
 func main() {
 	ctx := context.Background()
 	tpuf := turbopuffer.NewClient(
-		option.WithRegion("gcp-us-central1"), // choose best region: https://turbopuffer.com/docs/regions
+		option.WithRegion("aws-us-west-2"), // choose best region: https://turbopuffer.com/docs/regions
 	)
 
 	ns := tpuf.Namespace("write-delete-by-filter-example-go")
@@ -2413,7 +2413,7 @@ public class WriteDeleteByFilter {
   public static void main(String[] args) {
     var tpuf = TurbopufferOkHttpClient.builder()
       .fromEnv()
-      .region("gcp-us-central1") // choose best region: https://turbopuffer.com/docs/regions
+      .region("aws-us-west-2") // choose best region: https://turbopuffer.com/docs/regions
       .build();
 
     var ns = tpuf.namespace("write-delete-by-filter-example-java");
@@ -2439,7 +2439,7 @@ public class WriteDeleteByFilter {
 import turbopuffer
 
 tpuf = turbopuffer.Turbopuffer(
-    region="gcp-us-central1", # choose best region: https://turbopuffer.com/docs/regions
+    region="aws-us-west-2", # choose best region: https://turbopuffer.com/docs/regions
 )
 
 ns = tpuf.namespace(f'write-delete-by-filter-example-py')
@@ -2476,7 +2476,7 @@ print(len(results.rows))  # 1
 require "turbopuffer"
 
 tpuf = Turbopuffer::Client.new(
-  region: "gcp-us-central1", # choose best region: https://turbopuffer.com/docs/regions
+  region: "aws-us-west-2", # choose best region: https://turbopuffer.com/docs/regions
 )
 
 ns = tpuf.namespace("write-delete-by-filter-example-rb")
@@ -2519,7 +2519,7 @@ use turbopuffer::types::{DistanceMetric, Filter, RankBy, RankByAttributeOrder, R
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // The API key is read from TURBOPUFFER_API_KEY. Create one here: https://turbopuffer.com/dashboard
     let client = Client::builder()
-        .region("gcp-us-central1") // choose best region: https://turbopuffer.com/docs/regions
+        .region("aws-us-west-2") // choose best region: https://turbopuffer.com/docs/regions
         .build()?;
 
     let ns = client.namespace("write-delete-by-filter-example-rs");
@@ -2566,7 +2566,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 import { Turbopuffer } from "@turbopuffer/turbopuffer";
 
 const tpuf = new Turbopuffer({
-  region: "gcp-us-central1", // choose best region: https://turbopuffer.com/docs/regions
+  region: "aws-us-west-2", // choose best region: https://turbopuffer.com/docs/regions
 });
 
 const ns = tpuf.namespace(`write-delete-by-filter-example-ts`);
@@ -2614,7 +2614,7 @@ If `patch_by_filter` is used in the same request as other write operations, it i
 <!-- multilang -->
 ```bash
 # choose best region: https://turbopuffer.com/docs/regions
-curl https://gcp-us-central1.turbopuffer.com/v2/namespaces/write-patch-by-filter-example-curl \
+curl https://aws-us-west-2.turbopuffer.com/v2/namespaces/write-patch-by-filter-example-curl \
   -X POST --fail-with-body \
   -H "Authorization: Bearer $TURBOPUFFER_API_KEY" \
   -H 'Content-Type: application/json' \
@@ -2628,7 +2628,7 @@ curl https://gcp-us-central1.turbopuffer.com/v2/namespaces/write-patch-by-filter
 }'
 
 # choose best region: https://turbopuffer.com/docs/regions
-curl https://gcp-us-central1.turbopuffer.com/v2/namespaces/write-patch-by-filter-example-curl \
+curl https://aws-us-west-2.turbopuffer.com/v2/namespaces/write-patch-by-filter-example-curl \
   -X POST --fail-with-body \
   -H "Authorization: Bearer $TURBOPUFFER_API_KEY" \
   -H 'Content-Type: application/json' \
@@ -2662,7 +2662,7 @@ using Turbopuffer.Models.Namespaces;
 using var tpuf = new TurbopufferClient
 {
     // Pick the right region: https://turbopuffer.com/docs/regions
-    Region = "gcp-us-central1",
+    Region = "aws-us-west-2",
 };
 
 var ns = tpuf.Namespace("write-patch-by-filter-example-csharp");
@@ -2708,7 +2708,7 @@ import (
 func main() {
 	ctx := context.Background()
 	tpuf := turbopuffer.NewClient(
-		option.WithRegion("gcp-us-central1"), // choose best region: https://turbopuffer.com/docs/regions
+		option.WithRegion("aws-us-west-2"), // choose best region: https://turbopuffer.com/docs/regions
 	)
 
 	ns := tpuf.Namespace("write-patch-by-filter-example-go")
@@ -2793,7 +2793,7 @@ public class WritePatchByFilter {
   public static void main(String[] args) {
     var tpuf = TurbopufferOkHttpClient.builder()
       .fromEnv()
-      .region("gcp-us-central1") // choose best region: https://turbopuffer.com/docs/regions
+      .region("aws-us-west-2") // choose best region: https://turbopuffer.com/docs/regions
       .build();
 
     var ns = tpuf.namespace("write-patch-by-filter-example-java");
@@ -2832,7 +2832,7 @@ public class WritePatchByFilter {
 import turbopuffer
 
 tpuf = turbopuffer.Turbopuffer(
-    region="gcp-us-central1", # choose best region: https://turbopuffer.com/docs/regions
+    region="aws-us-west-2", # choose best region: https://turbopuffer.com/docs/regions
 )
 
 ns = tpuf.namespace(f'write-patch-by-filter-example-py')
@@ -2881,7 +2881,7 @@ for row in results.rows:
 require "turbopuffer"
 
 tpuf = Turbopuffer::Client.new(
-  region: "gcp-us-central1", # choose best region: https://turbopuffer.com/docs/regions
+  region: "aws-us-west-2", # choose best region: https://turbopuffer.com/docs/regions
 )
 
 ns = tpuf.namespace("write-patch-by-filter-example-rb")
@@ -2940,7 +2940,7 @@ struct Post {
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // The API key is read from TURBOPUFFER_API_KEY. Create one here: https://turbopuffer.com/dashboard
     let client = Client::builder()
-        .region("gcp-us-central1") // choose best region: https://turbopuffer.com/docs/regions
+        .region("aws-us-west-2") // choose best region: https://turbopuffer.com/docs/regions
         .build()?;
 
     let ns = client.namespace("write-patch-by-filter-example-rs");
@@ -2997,7 +2997,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 import { Turbopuffer } from "@turbopuffer/turbopuffer";
 
 const tpuf = new Turbopuffer({
-  region: "gcp-us-central1", // choose best region: https://turbopuffer.com/docs/regions
+  region: "aws-us-west-2", // choose best region: https://turbopuffer.com/docs/regions
 });
 
 const ns = tpuf.namespace(`write-patch-by-filter-example-ts`);
@@ -3052,7 +3052,7 @@ organizations, or cloud providers.
 <!-- multilang -->
 ```bash
 # choose best region: https://turbopuffer.com/docs/regions
-curl https://gcp-us-central1.turbopuffer.com/v2/namespaces/write-copy-from-dest-curl \
+curl https://aws-us-west-2.turbopuffer.com/v2/namespaces/write-copy-from-dest-curl \
   -X POST --fail-with-body \
   -H "Authorization: Bearer $TURBOPUFFER_API_KEY" \
   -H 'Content-Type: application/json' \
@@ -3079,7 +3079,7 @@ using Turbopuffer.Models.Namespaces;
 using var tpuf = new TurbopufferClient
 {
     // Pick the right region: https://turbopuffer.com/docs/regions
-    Region = "gcp-us-central1",
+    Region = "aws-us-west-2",
 };
 
 var destination = tpuf.Namespace("write-copy-from-dest-csharp");
@@ -3107,7 +3107,7 @@ import (
 func main() {
 	ctx := context.Background()
 	tpuf := turbopuffer.NewClient(
-		option.WithRegion("gcp-us-central1"), // choose best region: https://turbopuffer.com/docs/regions
+		option.WithRegion("aws-us-west-2"), // choose best region: https://turbopuffer.com/docs/regions
 	)
 
 	destination := tpuf.Namespace("write-copy-from-dest-go")
@@ -3133,7 +3133,7 @@ public class WriteCopyFrom {
   public static void main(String[] args) {
     var tpuf = TurbopufferOkHttpClient.builder()
       .fromEnv()
-      .region("gcp-us-central1") // choose best region: https://turbopuffer.com/docs/regions
+      .region("aws-us-west-2") // choose best region: https://turbopuffer.com/docs/regions
       .build();
 
     var destination = tpuf.namespace("write-copy-from-dest-java");
@@ -3152,7 +3152,7 @@ public class WriteCopyFrom {
 import turbopuffer
 
 tpuf = turbopuffer.Turbopuffer(
-    region='gcp-us-central1', # choose best region: https://turbopuffer.com/docs/regions
+    region='aws-us-west-2', # choose best region: https://turbopuffer.com/docs/regions
 )
 
 destination = tpuf.namespace(f'write-copy-from-dest-py')
@@ -3167,7 +3167,7 @@ destination.copy_from(
 require "turbopuffer"
 
 tpuf = Turbopuffer::Client.new(
-  region: "gcp-us-central1", # choose best region: https://turbopuffer.com/docs/regions
+  region: "aws-us-west-2", # choose best region: https://turbopuffer.com/docs/regions
 )
 
 destination = tpuf.namespace("write-copy-from-dest-rb")
@@ -3185,7 +3185,7 @@ use turbopuffer::Client;
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // The API key is read from TURBOPUFFER_API_KEY. Create one here: https://turbopuffer.com/dashboard
     let client = Client::builder()
-        .region("gcp-us-central1") // choose best region: https://turbopuffer.com/docs/regions
+        .region("aws-us-west-2") // choose best region: https://turbopuffer.com/docs/regions
         .build()?;
 
     let destination = client.namespace("write-copy-from-dest-rs");
@@ -3204,7 +3204,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 import { Turbopuffer } from "@turbopuffer/turbopuffer";
 
 const tpuf = new Turbopuffer({
-  region: "gcp-us-central1", // choose best region: https://turbopuffer.com/docs/regions
+  region: "aws-us-west-2", // choose best region: https://turbopuffer.com/docs/regions
 });
 
 const destination = tpuf.namespace(`write-copy-from-dest-ts`);
@@ -3234,7 +3234,7 @@ The operation polling responses contain a `progress` field as well.
 <!-- multilang -->
 ```bash
 # choose best region: https://turbopuffer.com/docs/regions
-curl https://gcp-us-central1.turbopuffer.com/v2/namespaces/write-copy-progress-dest-curl \
+curl https://aws-us-west-2.turbopuffer.com/v2/namespaces/write-copy-progress-dest-curl \
   -X POST --fail-with-body --include \
   -H "Authorization: Bearer $TURBOPUFFER_API_KEY" \
   -H 'Prefer: respond-async' \
@@ -3247,7 +3247,7 @@ curl https://gcp-us-central1.turbopuffer.com/v2/namespaces/write-copy-progress-d
 #
 #   {"token": "tpuf-abc123"}
 
-curl https://gcp-us-central1.turbopuffer.com/v1/namespaces/write-copy-progress-dest-curl/operations/tpuf-abc123 \
+curl https://aws-us-west-2.turbopuffer.com/v1/namespaces/write-copy-progress-dest-curl/operations/tpuf-abc123 \
   -X GET --fail-with-body \
   -H "Authorization: Bearer $TURBOPUFFER_API_KEY"
 # Response (while running):
@@ -3282,7 +3282,7 @@ using Turbopuffer.Models.Namespaces;
 
 using var tpuf = new TurbopufferClient
 {
-    Region = "gcp-us-central1", // choose best region: https://turbopuffer.com/docs/regions
+    Region = "aws-us-west-2", // choose best region: https://turbopuffer.com/docs/regions
 };
 
 var destination = tpuf.Namespace("write-copy-progress-dest-csharp");
@@ -3334,7 +3334,7 @@ import (
 func main() {
 	ctx := context.Background()
 	tpuf := turbopuffer.NewClient(
-		option.WithRegion("gcp-us-central1"), // choose best region: https://turbopuffer.com/docs/regions
+		option.WithRegion("aws-us-west-2"), // choose best region: https://turbopuffer.com/docs/regions
 	)
 
 	destination := tpuf.Namespace("write-copy-progress-dest-go")
@@ -3373,7 +3373,7 @@ public class WriteCopyFromProgress {
   public static void main(String[] args) throws InterruptedException {
     var tpuf = TurbopufferOkHttpClient.builder()
       .fromEnv()
-      .region("gcp-us-central1") // choose best region: https://turbopuffer.com/docs/regions
+      .region("aws-us-west-2") // choose best region: https://turbopuffer.com/docs/regions
       .build();
 
     var destination = tpuf.namespace("write-copy-progress-dest-java");
@@ -3405,7 +3405,7 @@ import time
 import turbopuffer
 
 tpuf = turbopuffer.Turbopuffer(
-    region='gcp-us-central1', # choose best region: https://turbopuffer.com/docs/regions
+    region='aws-us-west-2', # choose best region: https://turbopuffer.com/docs/regions
 )
 
 destination = tpuf.namespace(f'write-copy-progress-dest-py')
@@ -3427,7 +3427,7 @@ while True:
 require "turbopuffer"
 
 tpuf = Turbopuffer::Client.new(
-  region: "gcp-us-central1", # choose best region: https://turbopuffer.com/docs/regions
+  region: "aws-us-west-2", # choose best region: https://turbopuffer.com/docs/regions
 )
 
 destination = tpuf.namespace("write-copy-progress-dest-rb")
@@ -3457,7 +3457,7 @@ use turbopuffer::types::CopyFromNamespaceOperation;
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // The API key is read from TURBOPUFFER_API_KEY. Create one here: https://turbopuffer.com/dashboard
     let client = Client::builder()
-        .region("gcp-us-central1") // choose best region: https://turbopuffer.com/docs/regions
+        .region("aws-us-west-2") // choose best region: https://turbopuffer.com/docs/regions
         .build()?;
 
     let destination = client.namespace("write-copy-progress-dest-rs");
@@ -3491,7 +3491,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 import { Turbopuffer } from "@turbopuffer/turbopuffer";
 
 const tpuf = new Turbopuffer({
-  region: "gcp-us-central1", // choose best region: https://turbopuffer.com/docs/regions
+  region: "aws-us-west-2", // choose best region: https://turbopuffer.com/docs/regions
 });
 
 const destination = tpuf.namespace(`write-copy-progress-dest-ts`);

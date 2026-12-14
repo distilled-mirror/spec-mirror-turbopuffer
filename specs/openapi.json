@@ -52,7 +52,8 @@
               "type": "integer",
               "format": "int32",
               "minimum": 1,
-              "maximum": 1000
+              "maximum": 1000,
+              "default": 100
             }
           }
         ],
@@ -312,11 +313,12 @@
                   "num": {
                     "type": "integer",
                     "minimum": 0,
-                    "description": "The number of searches to run."
+                    "description": "The number of searches to run. Defaults to 25 when `rank_by` is omitted. When `rank_by` is set, omit `num` or set it to 1.\n"
                   },
                   "top_k": {
                     "type": "integer",
                     "minimum": 0,
+                    "default": 10,
                     "description": "Search for `top_k` nearest neighbors."
                   },
                   "filters": {
@@ -473,6 +475,16 @@
                   "required": [
                     "status"
                   ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The namespace doesn't exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -925,7 +937,12 @@
           "updated_at": {
             "type": "string",
             "format": "date-time",
-            "description": "The timestamp when the namespace was last modified by a write operation."
+            "description": "The timestamp of the last write or schema change to the namespace, whichever is later.\n"
+          },
+          "last_write_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The timestamp of the last write to the namespace."
           },
           "encryption": {
             "$ref": "#/components/schemas/Encryption"

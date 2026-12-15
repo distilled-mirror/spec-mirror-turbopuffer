@@ -368,6 +368,11 @@ required unless rank_by is set
   * `["Min", "attribute_name"]`: returns the smallest non-null value of the specified scalar attribute (supports all scalar types except `bytes`)
   * `["Max", "attribute_name"]`: returns the largest non-null value of the specified scalar attribute (supports all scalar types except `bytes`)
   * `["ApproxPercentile", "attribute_name", quantile]`: estimates the value at a quantile between 0 and 1 (e.g. `0.99` for p99) of the non-null values of a scalar numeric attribute (supports `int`, `uint`, `float`), returned as a float
+  * `["Distinct", "attribute_name"]`: returns the unique non-null values of the specified scalar attribute as a sorted array (supports all scalar types except `bytes`)
+  * `["CountDistinct", "attribute_name"]`: counts the unique non-null values of the specified scalar attribute (supports all scalar types except `bytes`)
+
+  Aggregate functions accept an [expression](#expressions) in place of an
+  attribute name, for example `["Avg", ["Sub", "finished_at", "created_at"]]`.
 
   `Avg`, `Min`, `Max`, and `ApproxPercentile` are omitted when every value is null. `Sum` returns 0.
   `ApproxPercentile` is computed with an [exponential histogram](https://opentelemetry.io/docs/specs/otel/metrics/data-model/#exponentialhistogram) of at most 160 buckets, with a maximum [scale](https://opentelemetry.io/docs/specs/otel/metrics/data-model/#exponential-scale) value of 20. Error depends on the width of the buckets, and thus the range of the values being aggregated within each `group_by` group. The wider the range, the larger the relative error. The maximum relative error bound can be approximated as `ln(max / min) / 160`, where `max` and `min` are the largest and smallest non-zero absolute values, respectively. For example, calculating the percentiles of latency values between 10ms and 1s gives estimates with at most `ln(1000 / 10) / 160 = 2.9%` of error.
@@ -395,6 +400,25 @@ Example (multiple aggregations):
 }
 ```
 
+Example (distinct values):
+```json
+{
+  "aggregate_by": {
+    "colors": ["Distinct", "color"],
+    "num_colors": ["CountDistinct", "color"]
+  }
+}
+```
+
+Example (expression):
+```json
+{
+  "aggregate_by": {
+    "avg_duration_ms": ["Avg", ["Sub", "finished_at", "created_at"]]
+  }
+}
+```
+
 ---
 
 **group_by** array
@@ -405,16 +429,30 @@ Only valid when [`aggregate_by`](#param-aggregate_by) is set.
   before computing aggregates. Aggregates are computed separately for each
   group.
 
+  To group by an [expression](#expressions), pass an object that maps a label
+  for the group key to the expression, for example
+  `{"hour": ["DateTrunc", "hour", "created_at"]}`.
+
   Up to [`limit.total`](#param-limit) groups are returned, ordered by group key.
   Use [`offset`](#param-offset) to page through returned groups.
 
-Example:
+Example (attributes):
 ```json
 {
   "aggregate_by": {
     "count_by_color_and_size": ["Count"]
   },
   "group_by": ["color", "size"]
+}
+```
+
+Example (expression):
+```json
+{
+  "aggregate_by": {
+    "count_by_hour": ["Count"]
+  },
+  "group_by": [{"hour": ["DateTrunc", "hour", "created_at"]}]
 }
 ```
 
@@ -2400,6 +2438,82 @@ second page of 100 colors:
   "offset": 100
 }
 ```
+
+### Expressions
+
+In [`aggregate_by`](#param-aggregate_by) and [`group_by`](#param-group_by), you
+can compute a value from each document's attributes instead of using an
+attribute as is. For example, you can count events per hour, or average the time
+between two timestamps:
+
+```json
+{
+  "aggregate_by": {
+    "count": ["Count"],
+    "avg_duration_ms": ["Avg", ["Sub", "finished_at", "created_at"]]
+  },
+  "group_by": [{"hour": ["DateTrunc", "hour", "created_at"]}]
+}
+```
+
+The response has one group per hour. Documents without a `created_at` value
+form their own `null` group:
+
+```json
+{
+  "aggregation_groups": [
+    { "count": 1, "hour": null },
+    {
+      "avg_duration_ms": 60000.0,
+      "count": 2,
+      "hour": "2025-03-21T10:00:00.000000000Z"
+    },
+    {
+      "avg_duration_ms": 10000.0,
+      "count": 1,
+      "hour": "2025-03-21T11:00:00.000000000Z"
+    }
+  ]
+}
+```
+
+An expression is an attribute name, or one of these operators applied to other
+expressions:
+
+| Expression | Result |
+| --- | --- |
+| `["DateTrunc", unit, expr]` | The `datetime` truncated to the start of `unit`. |
+| `["DatePart", unit, expr]` | A `uint` with one part of the `datetime`: the second (0-59), minute (0-59), hour (0-23), or day of the month (1-31). |
+| `["Add", a, b]` | `a + b` |
+| `["Sub", a, b]` | `a - b`. For two `datetime` values, the difference in milliseconds as an `int`. |
+| `["Mul", a, b]` | `a * b` |
+| `["Div", a, b]` | `a / b`. Integer division truncates toward zero. |
+| `["Least", a, b]` | The smaller of `a` and `b`. |
+| `["Greatest", a, b]` | The larger of `a` and `b`. |
+| `["Cast", type, expr]` | The value of `expr` converted to `type`: `int`, `uint`, or `float`. |
+
+- `unit` is `second`, `minute`, `hour`, or `day`. `DateTrunc` and `DatePart`
+  use UTC, and only accept `datetime` values.
+- Both operands of `Add`, `Sub`, `Mul`, `Div`, `Least`, and `Greatest` must
+  have the same type: `int`, `uint`, or `float`. `Sub`, `Least`, and
+  `Greatest` also accept two `datetime` values. One operand can be a number,
+  and turbopuffer converts it to the type of the other operand:
+  `["Mul", "price", 100]`.
+- To combine attributes of different numeric types, convert one of them with
+  `Cast`: `["Add", "quantity", ["Cast", "int", "bonus"]]`. `Cast` accepts
+  `int`, `uint`, and `float` expressions, but not literal numbers. Casting a
+  `float` to an integer type rounds to the nearest integer, and rounds halfway
+  cases away from zero.
+- To avoid dividing by zero, use `Greatest` to set a lower bound on the
+  divisor: `["Div", "total", ["Greatest", "count", 1]]`.
+- If an operand is null, the result is null. `Sum`, `Avg`, `Min`, `Max`, and
+  `ApproxPercentile` skip null results, and in `group_by`, null results form
+  their own group.
+- An expression can have up to 16 operators, attributes, and numbers in total.
+
+The query returns HTTP 400 if an expression divides by zero, overflows,
+subtracts a larger `uint` from a smaller one, casts a value outside the range
+of the target type, or uses an operand of the wrong type.
 
 ### Multi-queries
 

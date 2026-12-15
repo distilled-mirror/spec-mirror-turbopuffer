@@ -21,7 +21,7 @@
 - [Guarantees](https://turbopuffer.com/docs/guarantees.md): Guarantees of turbopuffer's architecture
 - [Tradeoffs](https://turbopuffer.com/docs/tradeoffs.md): Tradeoffs of turbopuffer's architecture
 - [Limits](https://turbopuffer.com/docs/limits.md): Current limits for turbopuffer.
-- [Schema](https://turbopuffer.com/docs/schema.md): Attribute types, vector columns and indexing settings for a namespace, and how to change them
+- [Schema](https://turbopuffer.com/docs/schema.md): Attribute types, vector columns, and indexing settings for a namespace, and how to get and change them
 - [Branching](https://turbopuffer.com/docs/branching.md): Instantly clone namespaces with copy-on-write branching
 - [Sharding](https://turbopuffer.com/docs/sharding.md): Scale a single namespace beyond one index by partitioning across shards
 - [Embedding](https://turbopuffer.com/docs/embedding.md): Embed documents and queries
@@ -75,3 +75,4 @@
 - [List namespaces](https://turbopuffer.com/docs/namespaces.md): Learn how to fetch a list namespaces
 - [Delete namespace](https://turbopuffer.com/docs/delete-namespace.md): Learn how to delete a namespace
 - [Recall](https://turbopuffer.com/docs/recall.md): Learn how to evaluate recall performance
+- [Explain query](https://turbopuffer.com/docs/explain-query.md): Get the query plan for a query without running it.

@@ -4,9 +4,32 @@ DELETE /v2/namespaces/:namespace
 
 Deletes a namespace and all its documents.
 
-Delete a namespace. Deletes the namespace and all its documents entirely. There is no way to recover a deleted namespace.
+Delete a namespace and all its documents. Requires an API key with the [`write`](/docs/api-overview#roles) role.
 
-After the delete operation returns `HTTP 200`, you can reuse the same namespace name by writing to it again.
+After the request returns `200 OK`, you can reuse the namespace name by writing to it again.
+
+**Warning:** Deleting a namespace is irreversible. All documents in the namespace will be permanently deleted.
+
+## Request
+
+**namespace** string
+required
+
+The name of the namespace in the request path.
+
+## Response
+
+**status** string
+
+Always `OK`.
+
+```json
+{
+  "status": "OK"
+}
+```
+
+If the namespace doesn't exist, turbopuffer returns `404 Not Found` with the message `namespace '<name>' was not found`.
 
 ## Examples
 
@@ -139,6 +162,11 @@ const ns = tpuf.namespace(`delete-namespace-example-ts`);
 await ns.deleteAll();
 ```
 <!-- /multilang -->
+
+## Billing
+
+turbopuffer doesn't bill the delete request. Storage billing for the namespace
+stops when you delete it.
 
 
 ---

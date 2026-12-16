@@ -2349,6 +2349,10 @@
           "error": {
             "type": "string",
             "description": "The error message."
+          },
+          "help_url": {
+            "type": "string",
+            "description": "A link to the docs page that explains the error. Only present on some errors."
           }
         }
       },

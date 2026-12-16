@@ -126,7 +126,7 @@ const ns = tpuf.namespace(`region-example-ts`);
 ```
 <!-- /multilang -->
 
-To move data between regions, use [`copy_from_namespace`](/docs/write#param-copy_from_namespace) with a cross-region source. For granular control, use the [export](/docs/export) and [write](/docs/write) APIs with a client for each region.
+To move data between regions, use [`copy_from_namespace`](/docs/write#param-copy_from_namespace) with a cross-region source. For granular control, [export](/docs/export) the documents with a client for one region and [write](/docs/write) them with a client for the other.
 
 ## Cross-cloud latency
 

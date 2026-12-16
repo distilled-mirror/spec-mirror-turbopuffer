@@ -14,23 +14,27 @@ Queries documents in a namespace.
 
 Query, filter, full-text search (FTS) and vector search documents. A query retrieves documents in a single [namespace](/docs/write), returning the
 ordered or highest-ranked documents that match the query's filters.
+Requires an API key with the [`read`](/docs/api-overview#roles) role.
 
 turbopuffer supports the following types of queries:
 
   * [Vector search](#vector-search): find the documents closest to a query vector using approximate nearest neighbor (ANN)
-  * [kNN (exact search)](#knn-exact-search): find the exact nearest neighbors
-  * [Late-interaction](#late-interaction): rank documents with multi-vector (ColBERT-style) models
+  * [kNN (exact search)](/docs/vector#exact-search-knn): find the exact nearest neighbors
+  * [Late interaction](/docs/vector#late-interaction): rank documents with multi-vector (ColBERT-style) models
   * [Full-text search](/docs/fts): find documents with the highest
     [BM25 score](https://en.wikipedia.org/wiki/Okapi_BM25), a classic text search algorithm
     that considers query term frequency and document length
-  * [Sparse vector search](#sparse-vector-search): find the documents closest to a query sparse vector
+  * [Sparse vector search](/docs/vector#sparse-vector-search): find the documents closest to a query sparse vector
   * [Ordering by attributes](#ordering-by-attributes): find all documents matching filters in order of an attribute
   * [Lookups](#lookups): find all documents matching filters when order isn't important
-  * [Aggregations](#aggregations): aggregate attribute values across all documents matching filters
-  * [Grouped aggregations](#group-by): aggregate while grouping by one or more attributes
+  * [Aggregations](/docs/aggregations): aggregate attribute values across all documents matching filters
+  * [Grouped aggregations](/docs/aggregations#group-by): aggregate while grouping by one or more attributes
   * [Multi-queries](#multi-queries): send multiple queries to the same namespace used for hybrid searches.
 
-turbopuffer is fast by default. See [Performance](/docs/performance) for how you can influence performance.
+**Tip:** turbopuffer is fast by default. To make queries even faster, return only the
+attributes you need with [`include_attributes`](#param-include_attributes). Also
+[prewarm namespaces](/docs/warm-cache) before latency-sensitive traffic. For
+more ways to speed up queries, see [Performance](/docs/performance).
 
 ## Request
 
@@ -40,9 +44,9 @@ required unless aggregate_by is set
 How to rank the documents in the namespace. Supported ranking functions:
 
   * [ANN](#vector-search) ("approximate nearest neighbor")
-  * [kNN](#knn-exact-search) ("exact nearest neighbor")
+  * [kNN](/docs/vector#exact-search-knn) ("exact nearest neighbor")
   * [BM25](/docs/fts) (combine with [Sum](/docs/fts#fts-operators), [Max](/docs/fts#fts-operators))
-  * [SparseKNN](#sparse-vector-search) (sparse vector search)
+  * [SparseKNN](/docs/vector#sparse-vector-search) (sparse vector search)
   * [Order by attribute](#ordering-by-attributes)
 
 Documents with a score of zero are excluded from results.
@@ -168,7 +172,7 @@ Alias for [`limit.total`](#param-limit).
 **offset** number
 default: 0
 
-Number of documents to skip before returning results. For [grouped aggregation queries](#group-by), the number of groups to skip, in group key order. Not supported for aggregation queries without [`group_by`](#param-group_by).
+Number of documents to skip before returning results. For [grouped aggregation queries](/docs/aggregations#group-by), the number of groups to skip, in group key order. Not supported for aggregation queries without [`group_by`](#param-group_by).
 
   `limit + offset` must be less than the `limit.total` maximum of 10,000.
 
@@ -353,7 +357,7 @@ Example (limit per category and size):
 **aggregate_by** object
 required unless rank_by is set
 
-[Aggregations](#aggregations) to compute over all documents in the namespace
+[Aggregations](/docs/aggregations) to compute over all documents in the namespace
   that match the [filters](#param-filters).
 
   Cannot be specified with [rank_by](#param-rank_by) or
@@ -371,7 +375,7 @@ required unless rank_by is set
   * `["Distinct", "attribute_name"]`: returns the unique non-null values of the specified scalar attribute as a sorted array (supports all scalar types except `bytes`)
   * `["CountDistinct", "attribute_name"]`: counts the unique non-null values of the specified scalar attribute (supports all scalar types except `bytes`)
 
-  Aggregate functions accept an [expression](#expressions) in place of an
+  Aggregate functions accept an [expression](/docs/aggregations#expressions) in place of an
   attribute name, for example `["Avg", ["Sub", "finished_at", "created_at"]]`.
 
   `Avg`, `Min`, `Max`, and `ApproxPercentile` are omitted when every value is null. `Sum` returns 0.
@@ -429,7 +433,7 @@ Only valid when [`aggregate_by`](#param-aggregate_by) is set.
   before computing aggregates. Aggregates are computed separately for each
   group.
 
-  To group by an [expression](#expressions), pass an object that maps a label
+  To group by an [expression](/docs/aggregations#expressions), pass an object that maps a label
   for the group key to the expression, for example
   `{"hour": ["DateTrunc", "hour", "created_at"]}`.
 
@@ -490,8 +494,14 @@ subqueries, set `rerank_by` on the outer request. Documents are deduplicated by
 ID before scoring, and the response contains one combined result list.
 Aggregations and computed attributes as the reranking input are not supported.
 
-For [RRF](#reciprocal-rank-fusion), pass `["RRF"]` or `["RRF", { ... }]`.
-RRF requires multiple subqueries and does not use a model.
+For [RRF](#reciprocal-rank-fusion), pass `["RRF"]` or `["RRF", { ... }]` with:
+
+  * `rank_constant`: an integer greater than zero. Defaults to 60.
+  * `weights`: one number greater than zero per subquery, in the same order as
+    `queries`. Each defaults to 1.
+
+RRF requires at least two subqueries, doesn't use a model, and isn't supported
+for aggregations.
 
 Results are ordered by descending reranking score, reported in `$dist`.
 In a multi-query, the outer [`limit`](#param-limit) caps the combined list after
@@ -1219,223 +1229,6 @@ console.log(result.rows);
 ```
 <!-- /multilang -->
 
-### Sparse vector search
-
-You can use `SparseKNN` to rank by the distance between a sparse vector attribute and a sparse vector query. For example:
-
-<!-- multilang -->
-```bash
-# choose best region: https://turbopuffer.com/docs/regions
-curl https://aws-us-west-2.turbopuffer.com/v2/namespaces/query-sparse-vector-example-curl/query \
-  -X POST --fail-with-body \
-  -H "Authorization: Bearer $TURBOPUFFER_API_KEY" \
-  -H 'Content-Type: application/json' \
-  -d '{
-   "rank_by": [
-     "sparse_vector",
-     "SparseKNN",
-     {"dim0": 0.2, "dim3": 0.1}
-   ],
-   "limit": 10
- }'
-```
-```cs
-// dotnet add package Turbopuffer
-using System;
-using System.Collections.Generic;
-using Turbopuffer;
-using Turbopuffer.Models.Namespaces;
-
-using var tpuf = new TurbopufferClient
-{
-    // API tokens are created in the dashboard: https://turbopuffer.com/dashboard
-    // Loaded from TURBOPUFFER_API_KEY env var by default. Override if necessary:
-    // ApiKey = "...",
-
-    // Pick the right region: https://turbopuffer.com/docs/regions
-    Region = "aws-us-west-2",
-};
-
-var ns = tpuf.Namespace("query-sparse-vector-example-csharp");
-
-var result = await ns.Query(
-    new NamespaceQueryParams
-    {
-        RankBy = RankBy.SparseKnn(
-            "sparse_vector",
-            new Dictionary<string, double> { ["dim0"] = 0.2, ["dim3"] = 0.1 }
-        ),
-        Limit = 10,
-    }
-);
-foreach (var row in result.GetRows())
-{
-    Console.WriteLine(row);
-}
-```
-```go
-package main
-
-import (
-	"context"
-	"fmt"
-	"os"
-
-	"github.com/turbopuffer/turbopuffer-go/v2"
-	"github.com/turbopuffer/turbopuffer-go/v2/option"
-)
-
-func main() {
-	ctx := context.Background()
-	tpuf := turbopuffer.NewClient(
-		// API tokens are created in the dashboard: https://turbopuffer.com/dashboard
-		option.WithAPIKey(os.Getenv("TURBOPUFFER_API_KEY")),
-		// Pick the right region: https://turbopuffer.com/docs/regions
-		option.WithRegion("aws-us-west-2"),
-	)
-
-	ns := tpuf.Namespace("query-sparse-vector-example-go")
-
-	// If an error occurs, this call raises an error if a retry was not successful.
-	result, err := ns.Query(
-		ctx,
-		turbopuffer.NamespaceQueryParams{
-			RankBy: turbopuffer.NewRankBySparseKnn("sparse_vector", map[string]float64{"dim0": 0.2, "dim3": 0.1}),
-			Limit: turbopuffer.LimitParam{
-				Total: 10,
-			},
-		},
-	)
-	if err != nil {
-		panic(err)
-	}
-	fmt.Print(turbopuffer.PrettyPrint(result.Rows))
-}
-```
-```java
-package com.turbopuffer.docs;
-
-import com.turbopuffer.client.okhttp.*;
-import com.turbopuffer.models.namespaces.*;
-import java.util.*;
-
-public class QuerySparseVector {
-
-  public static void main(String[] args) {
-    var tpuf = TurbopufferOkHttpClient.builder()
-      .fromEnv()
-      // API tokens are created in the dashboard: https://turbopuffer.com/dashboard
-      .apiKey(System.getenv("TURBOPUFFER_API_KEY"))
-      // Pick the right region: https://turbopuffer.com/docs/regions
-      .region("aws-us-west-2")
-      .build();
-
-    var ns = tpuf.namespace("query-sparse-vector-example-java");
-
-    var result = ns.query(
-      NamespaceQueryParams.builder()
-        .rankBy(RankBy.sparseKnn("sparse_vector", Map.of("dim0", 0.2, "dim3", 0.1)))
-        .limit(10)
-        .build()
-    );
-    System.out.println(result.rows().get());
-  }
-}
-```
-```python
-# $ pip install turbopuffer
-import turbopuffer
-import os
-
-tpuf = turbopuffer.Turbopuffer(
-    # API tokens are created in the dashboard: https://turbopuffer.com/dashboard
-    api_key=os.getenv("TURBOPUFFER_API_KEY"),
-    # Pick the right region: https://turbopuffer.com/docs/regions
-    region="aws-us-west-2",
-)
-
-ns = tpuf.namespace(f'query-sparse-vector-example-py')
-
-# If an error occurs, this call raises a turbopuffer.APIError if a retry was not successful.
-result = ns.query(
-    rank_by=("sparse_vector", "SparseKNN", {"dim0": 0.2, "dim3": 0.1}),
-    limit=10,
-)
-print(result.rows)
-```
-```ruby
-# $ gem install turbopuffer
-require "turbopuffer"
-
-tpuf = Turbopuffer::Client.new(
-  # API tokens are created in the dashboard: https://turbopuffer.com/dashboard
-  api_key: ENV["TURBOPUFFER_API_KEY"],
-  # Pick the right region: https://turbopuffer.com/docs/regions
-  region: "aws-us-west-2",
-)
-
-ns = tpuf.namespace("query-sparse-vector-example-rb")
-
-# If an error occurs, this call raises a Turbopuffer::Errors::APIError if a retry was not successful.
-result = ns.query(
-  rank_by: ["sparse_vector", "SparseKNN", { dim0: 0.2, dim3: 0.1 }],
-  limit: 10,
-)
-puts result.rows
-```
-```rust
-// $ cargo add turbopuffer tokio --features tokio/full
-use turbopuffer::Client;
-use turbopuffer::serde_json;
-use turbopuffer::types::RankBy;
-
-#[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    // The API key is read from TURBOPUFFER_API_KEY. Create one here: https://turbopuffer.com/dashboard
-    let client = Client::builder()
-        .region("aws-us-west-2") // choose best region: https://turbopuffer.com/docs/regions
-        .build()?;
-
-    let ns = client.namespace("query-sparse-vector-example-rs");
-
-    // If an error occurs, this call returns a turbopuffer::Error once retries are exhausted.
-    let result = ns
-        .query()
-        .rank_by(RankBy::sparse_knn(
-            "sparse_vector",
-            [("dim0", 0.2), ("dim3", 0.1)],
-        ))
-        .limit(10)
-        .send()
-        .await?;
-    println!("{}", serde_json::to_string_pretty(&result.rows)?);
-
-    Ok(())
-}
-```
-```typescript
-// $ npm install @turbopuffer/turbopuffer
-import { Turbopuffer } from "@turbopuffer/turbopuffer";
-
-const tpuf = new Turbopuffer({
-  // API tokens are created in the dashboard: https://turbopuffer.com/dashboard
-  apiKey: process.env.TURBOPUFFER_API_KEY,
-  // Pick the right region: https://turbopuffer.com/docs/regions
-  region: "aws-us-west-2",
-});
-
-const ns = tpuf.namespace(`query-sparse-vector-example-ts`);
-
-const result = await ns.query({
-  rank_by: ["sparse_vector", "SparseKNN", { dim0: 0.2, dim3: 0.1 }],
-  limit: 10,
-});
-console.log(result.rows);
-```
-<!-- /multilang -->
-
-`SparseKNN` is compatible with FTS operators: `Sum`, `Max`, `Saturate`, etc.
-
 ### Ordering by attributes
 
 You can specify a `rank_by` parameter to order results by a specific attribute (i.e. SQL `ORDER BY`). For example, to order by timestamp in descending order:
@@ -1728,792 +1521,12 @@ If you expect more than `limit.total` results, see [Pagination](#pagination).
 
 ### Aggregations
 
-**Important:** Aggregations are unoptimized on turbopuffer v2, and we do not recommend using them for latency sensitive workloads on namespaces that exceed 1M documents in size. If your aggregation queries are taking too long, ask us about upgrading your namespaces to [turbopuffer v3](/v3) (beta).
-
-You can aggregate attribute values across all documents in the namespace that
-match the query's filters using the [aggregate_by
-parameter](#param-aggregate_by).
-
-<!-- multilang -->
-```bash
-# choose best region: https://turbopuffer.com/docs/regions
-curl https://aws-us-west-2.turbopuffer.com/v2/namespaces/query-sum-example-curl/query \
-  -X POST --fail-with-body \
-  -H "Authorization: Bearer $TURBOPUFFER_API_KEY" \
-  -H 'Content-Type: application/json' \
-  -d '{
-    "aggregate_by": {
-      "my_cool_sum": ["Sum", "cool_score"],
-      "my_cool_count": ["Count"]
-    },
-    "filters": [
-      "id",
-      "Gte",
-      2
-    ]
-  }'
-```
-```cs
-// dotnet add package Turbopuffer
-using System;
-using System.Collections.Generic;
-using Turbopuffer;
-using Turbopuffer.Models.Namespaces;
-
-using var tpuf = new TurbopufferClient
-{
-    // Pick the right region: https://turbopuffer.com/docs/regions
-    Region = "aws-us-west-2",
-};
-
-var ns = tpuf.Namespace("query-sum-example-csharp");
-
-var queryResult = await ns.Query(
-    new NamespaceQueryParams
-    {
-        AggregateBy = new Dictionary<string, AggregateBy>
-        {
-            ["my_cool_sum"] = AggregateBy.Sum("cool_score"),
-            ["my_cool_count"] = AggregateBy.Count(),
-        },
-        Filters = Filter.Gte("id", 2),
-    }
-);
-
-var aggregations = queryResult.GetAggregations();
-Console.WriteLine(aggregations["my_cool_sum"]);
-Console.WriteLine(aggregations["my_cool_count"]);
-```
-```go
-package main
-
-import (
-	"context"
-	"fmt"
-	"os"
-
-	"github.com/turbopuffer/turbopuffer-go/v2"
-	"github.com/turbopuffer/turbopuffer-go/v2/option"
-)
-
-func main() {
-	ctx := context.Background()
-	tpuf := turbopuffer.NewClient(
-		option.WithRegion("aws-us-west-2"), // choose best region: https://turbopuffer.com/docs/regions
-	)
-
-	ns := tpuf.Namespace("query-sum-example-go")
-	result, err := ns.Query(
-		ctx,
-		turbopuffer.NamespaceQueryParams{
-			AggregateBy: map[string]turbopuffer.AggregateBy{
-				"my_cool_sum":   turbopuffer.NewAggregateBySum("cool_score"),
-				"my_cool_count": turbopuffer.NewAggregateByCount(),
-			},
-			Filters: turbopuffer.NewFilterGte("id", 2),
-		},
-	)
-	if err != nil {
-		panic(err)
-	}
-	fmt.Println(result.Aggregations["my_cool_sum"], result.Aggregations["my_cool_count"])
-}
-```
-```java
-package com.turbopuffer.docs;
-
-import com.turbopuffer.client.okhttp.*;
-import com.turbopuffer.models.namespaces.*;
-import java.util.*;
-
-public class QuerySum {
-
-  public static void main(String[] args) {
-    var tpuf = TurbopufferOkHttpClient.builder()
-      .fromEnv()
-      .region("aws-us-west-2") // choose best region: https://turbopuffer.com/docs/regions
-      .build();
-
-    var ns = tpuf.namespace("query-sum-example-java");
-
-    var queryResult = ns.query(
-      NamespaceQueryParams.builder()
-        .aggregateBy(
-          Map.of(
-            "my_cool_sum",
-            AggregateBy.sum("cool_score"),
-            "my_cool_count",
-            AggregateBy.count("id")
-          )
-        )
-        .filters(Filter.gte("id", 2))
-        .build()
-    );
-
-    var aggregations = queryResult.aggregations().get();
-    System.out.println(aggregations.get("my_cool_sum"));
-    System.out.println(aggregations.get("my_cool_count"));
-  }
-}
-```
-```python
-import turbopuffer
-
-tpuf = turbopuffer.Turbopuffer(
-    region='aws-us-west-2', # choose best region: https://turbopuffer.com/docs/regions
-)
-
-ns = tpuf.namespace(f'query-sum-example-py')
-
-result = ns.query(
-    aggregate_by={
-        'my_cool_sum': ('Sum', 'cool_score'),
-        'my_cool_count': ('Count',),
-    },
-    filters=('id', 'Gte', 2),
-)
-print(result.aggregations['my_cool_sum'], result.aggregations['my_cool_count'])
-```
-```ruby
-require "turbopuffer"
-
-tpuf = Turbopuffer::Client.new(
-  region: "aws-us-west-2", # choose best region: https://turbopuffer.com/docs/regions
-)
-
-ns = tpuf.namespace("query-sum-example-rb")
-
-result = ns.query(
-  aggregate_by: {
-    my_cool_sum: ["Sum", "cool_score"],
-    my_cool_count: ["Count"],
-  },
-  filters: [
-    "id",
-    "Gte",
-    1,
-  ],
-)
-puts result.aggregations[:my_cool_sum]
-puts result.aggregations[:my_cool_count]
-```
-```rust
-use turbopuffer::Client;
-use turbopuffer::types::{AggregateBy, Filter};
-
-#[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    // The API key is read from TURBOPUFFER_API_KEY. Create one here: https://turbopuffer.com/dashboard
-    let client = Client::builder()
-        .region("aws-us-west-2") // choose best region: https://turbopuffer.com/docs/regions
-        .build()?;
-
-    let ns = client.namespace("query-sum-example-rs");
-
-    let result = ns
-        .query()
-        .aggregate_by([
-            ("my_cool_sum", AggregateBy::sum("cool_score")),
-            ("my_cool_count", AggregateBy::count()),
-        ])
-        .filters(Filter::gte("id", 2))
-        .send()
-        .await?;
-    println!(
-        "{} {}",
-        result.aggregations["my_cool_sum"], result.aggregations["my_cool_count"]
-    );
-
-    Ok(())
-}
-```
-```typescript
-import { Turbopuffer } from "@turbopuffer/turbopuffer";
-
-const tpuf = new Turbopuffer({
-  region: "aws-us-west-2", // choose best region: https://turbopuffer.com/docs/regions
-});
-
-const ns = tpuf.namespace(`query-sum-example-ts`);
-
-const result = await ns.query({
-  aggregate_by: {
-    my_cool_sum: ["Sum", "cool_score"],
-    my_cool_count: ["Count"],
-  },
-  filters: [
-    "id",
-    "Gte",
-    2,
-  ],
-});
-console.log(result.aggregations!.my_cool_sum, result.aggregations!.my_cool_count);
-```
-<!-- /multilang -->
-
-Up to 8 aggregations can be computed in a single query.
-
-### Group by
-
-When [aggregating](#param-aggregate_by), you can use the
-[group_by](#param-group_by) parameter to group results by one or more
-attributes. Aggregates are computed separately for each group.
-
-For example, to count documents grouped by the `color` and `size` attributes:
-
-<!-- multilang -->
-```bash
-# choose best region: https://turbopuffer.com/docs/regions
-curl https://aws-us-west-2.turbopuffer.com/v2/namespaces/query-group-by-example-curl/query \
-  -X POST --fail-with-body \
-  -H "Authorization: Bearer $TURBOPUFFER_API_KEY" \
-  -H 'Content-Type: application/json' \
-  -d '{
-    "aggregate_by": {
-      "count_by_color_and_size": ["Count"]
-    },
-    "group_by": ["color", "size"]
-  }'
-# [
-#   {"color": "blue", "count_by_color_and_size": 1,  "size": "XL"},
-#   {"color": "red", "count_by_color_and_size": 2, "size": "L"}
-# ]
-```
-```cs
-// dotnet add package Turbopuffer
-using System;
-using System.Collections.Generic;
-using Turbopuffer;
-using Turbopuffer.Models.Namespaces;
-
-using var tpuf = new TurbopufferClient
-{
-    // Pick the right region: https://turbopuffer.com/docs/regions
-    Region = "aws-us-west-2",
-};
-
-var ns = tpuf.Namespace("query-group-by-example-csharp");
-
-var queryResult = await ns.Query(
-    new NamespaceQueryParams
-    {
-        AggregateBy = new Dictionary<string, AggregateBy>
-        {
-            ["count_by_color_and_size"] = AggregateBy.Count(),
-        },
-        GroupBy = [GroupBy.Attr("color"), GroupBy.Attr("size")],
-    }
-);
-
-foreach (var group in queryResult.GetAggregationGroups())
-{
-    Console.WriteLine(group);
-}
-// Prints a list of aggregation groups:
-// { "size": "XL", "count_by_color_and_size": 1, "color": "blue" }
-// { "size": "L", "count_by_color_and_size": 2, "color": "red" }
-```
-```go
-package main
-
-import (
-	"context"
-	"fmt"
-	"os"
-
-	"github.com/turbopuffer/turbopuffer-go/v2"
-	"github.com/turbopuffer/turbopuffer-go/v2/option"
-)
-
-func main() {
-	ctx := context.Background()
-	tpuf := turbopuffer.NewClient(
-		option.WithRegion("aws-us-west-2"), // choose best region: https://turbopuffer.com/docs/regions
-	)
-
-	ns := tpuf.Namespace("query-group-by-example-go")
-	result, err := ns.Query(
-		ctx,
-		turbopuffer.NamespaceQueryParams{
-			AggregateBy: map[string]turbopuffer.AggregateBy{
-				"count_by_color_and_size": turbopuffer.NewAggregateByCount(),
-			},
-			GroupBy: []turbopuffer.GroupBy{
-				turbopuffer.NewGroupByAttr("color"),
-				turbopuffer.NewGroupByAttr("size"),
-			},
-		},
-	)
-	if err != nil {
-		panic(err)
-	}
-	fmt.Println(turbopuffer.PrettyPrint(result.AggregationGroups))
-	// [
-	//   { color: "blue", count_by_color_and_size: 1, size: "XL" },
-	//   { color: "red", count_by_color_and_size: 2, size: "L" },
-	// ]
-}
-```
-```java
-package com.turbopuffer.docs;
-
-import com.turbopuffer.client.okhttp.*;
-import com.turbopuffer.models.namespaces.*;
-import java.util.*;
-
-public class QueryGroupBy {
-
-  public static void main(String[] args) {
-    var tpuf = TurbopufferOkHttpClient.builder()
-      .fromEnv()
-      .region("aws-us-west-2") // choose best region: https://turbopuffer.com/docs/regions
-      .build();
-
-    var ns = tpuf.namespace("query-group-by-example-java");
-
-    var queryResult = ns.query(
-      NamespaceQueryParams.builder()
-        .aggregateBy(Map.of("count_by_color_and_size", AggregateBy.count()))
-        .groupBy(List.of(GroupBy.attr("color"), GroupBy.attr("size")))
-        .build()
-    );
-
-    var aggregationGroups = queryResult.aggregationGroups().get();
-    System.out.println(aggregationGroups);
-    // [
-    //   {color=blue, count_by_color_and_size=1, size=XL},
-    //   {color=red, count_by_color_and_size=2, size=L}
-    // ]
-  }
-}
-```
-```python
-import turbopuffer
-
-tpuf = turbopuffer.Turbopuffer(
-    region="aws-us-west-2", # choose best region: https://turbopuffer.com/docs/regions
-)
-
-ns = tpuf.namespace(f'query-group-by-example-py')
-
-result = ns.query(
-    aggregate_by={"count_by_color_and_size": ("Count",)},
-    group_by=["color", "size"],
-)
-print(result.aggregation_groups)
-# [
-#   Row(color='blue', count_by_color_and_size=1, size='XL'),
-#   Row(color='red', count_by_color_and_size=2, size='L')
-# ]
-```
-```ruby
-require "turbopuffer"
-
-tpuf = Turbopuffer::Client.new(
-  region: "aws-us-west-2", # choose best region: https://turbopuffer.com/docs/regions
-)
-
-ns = tpuf.namespace("query-group-by-example-rb")
-
-result = ns.query(
-  aggregate_by: { count_by_color_and_size: ["Count"] },
-  group_by: ["color", "size"],
-)
-puts result.aggregation_groups
-# {color: "blue", count_by_color_and_size: 1, size: "XL"}
-# {color: "red", count_by_color_and_size: 2, size: "L"}
-```
-```rust
-use turbopuffer::Client;
-use turbopuffer::serde_json;
-use turbopuffer::types::AggregateBy;
-
-#[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    // The API key is read from TURBOPUFFER_API_KEY. Create one here: https://turbopuffer.com/dashboard
-    let client = Client::builder()
-        .region("aws-us-west-2") // choose best region: https://turbopuffer.com/docs/regions
-        .build()?;
-
-    let ns = client.namespace("query-group-by-example-rs");
-
-    let result = ns
-        .query()
-        .aggregate_by([("count_by_color_and_size", AggregateBy::count())])
-        .group_by(["color", "size"])
-        .send()
-        .await?;
-    println!(
-        "{}",
-        serde_json::to_string_pretty(&result.aggregation_groups)?
-    );
-    // [
-    //   {"color": "blue", "count_by_color_and_size": 1, "size": "XL"},
-    //   {"color": "red", "count_by_color_and_size": 2, "size": "L"}
-    // ]
-
-    Ok(())
-}
-```
-```typescript
-import { Turbopuffer } from "@turbopuffer/turbopuffer";
-
-const tpuf = new Turbopuffer({
-  region: "aws-us-west-2", // choose best region: https://turbopuffer.com/docs/regions
-});
-
-const ns = tpuf.namespace(`query-group-by-example-ts`);
-
-const result = await ns.query({
-  aggregate_by: { count_by_color_and_size: ["Count"] },
-  group_by: ["color", "size"],
-});
-console.log(result.aggregation_groups);
-// [
-//   { color: "blue", count_by_color_and_size: 1, size: "XL" },
-//   { color: "red", count_by_color_and_size: 2, size: "L" },
-// ]
-```
-<!-- /multilang -->
-
-You can use the `ForEachUnique` operator to explode array attributes when
-grouping. This creates a separate group for each unique element of the array.
-
-For example, if documents have a `tags` array attribute with values like
-`["electronics", "mobile"]`, using the `ForEachUnique` operator will create
-separate groups for `electronics` and `mobile`:
-
-<!-- multilang -->
-```bash
-curl https://aws-us-west-2.turbopuffer.com/v2/namespaces/query-group-by-for-each-unique-example-curl/query \
-  -X POST --fail-with-body \
-  -H "Authorization: Bearer $TURBOPUFFER_API_KEY" \
-  -H 'Content-Type: application/json' \
-  -d '{
-    "aggregate_by": {
-      "count_by_tag": ["Count"]
-    },
-    "group_by": [
-      {"tag": ["ForEachUnique", "tags"]}
-    ]
-  }'
-# [
-#   {"tag": "electronics", "count_by_tag": 2},
-#   {"tag": "mobile", "count_by_tag": 1}
-# ]
-```
-```cs
-// dotnet add package Turbopuffer
-using System;
-using System.Collections.Generic;
-using Turbopuffer;
-using Turbopuffer.Models.Namespaces;
-
-using var tpuf = new TurbopufferClient
-{
-    // Pick the right region: https://turbopuffer.com/docs/regions
-    Region = "aws-us-west-2",
-};
-
-var ns = tpuf.Namespace("query-group-by-for-each-unique-example-csharp");
-
-var queryResult = await ns.Query(
-    new NamespaceQueryParams
-    {
-        AggregateBy = new Dictionary<string, AggregateBy>
-        {
-            ["count_by_tag"] = AggregateBy.Count(),
-        },
-        GroupBy = [GroupBy.Expr("tag", GroupByFunction.ForEachUnique("tags"))],
-    }
-);
-
-foreach (var group in queryResult.GetAggregationGroups())
-{
-    Console.WriteLine(group);
-}
-// Prints a list of aggregation groups:
-// { "count_by_tag": 2, "tag": "electronics" }
-// { "count_by_tag": 1, "tag": "mobile" }
-```
-```go
-package main
-
-import (
-	"context"
-	"fmt"
-	"os"
-
-	"github.com/turbopuffer/turbopuffer-go/v2"
-	"github.com/turbopuffer/turbopuffer-go/v2/option"
-)
-
-func main() {
-	ctx := context.Background()
-	tpuf := turbopuffer.NewClient(
-		// Pick the right region: https://turbopuffer.com/docs/regions
-		option.WithRegion("aws-us-west-2"),
-	)
-
-	ns := tpuf.Namespace("query-group-by-for-each-unique-example-go")
-	result, err := ns.Query(
-		ctx,
-		turbopuffer.NamespaceQueryParams{
-			AggregateBy: map[string]turbopuffer.AggregateBy{
-				"count_by_tag": turbopuffer.NewAggregateByCount(),
-			},
-			GroupBy: []turbopuffer.GroupBy{
-				turbopuffer.NewGroupByExpr("tag", turbopuffer.NewGroupByFunctionForEachUnique("tags")),
-			},
-		},
-	)
-	if err != nil {
-		panic(err)
-	}
-	fmt.Println(turbopuffer.PrettyPrint(result.AggregationGroups))
-	// [
-	//   { tag: "electronics", count_by_tag: 2 },
-	//   { tag: "mobile", count_by_tag: 1 },
-	// ]
-}
-```
-```java
-package com.turbopuffer.docs;
-
-import com.turbopuffer.client.okhttp.*;
-import com.turbopuffer.models.namespaces.*;
-import java.util.*;
-
-public class QueryGroupByForEachUnique {
-
-  public static void main(String[] args) {
-    var tpuf = TurbopufferOkHttpClient.builder()
-      .fromEnv()
-      // Pick the right region: https://turbopuffer.com/docs/regions
-      .region("aws-us-west-2")
-      .build();
-
-    var ns = tpuf.namespace(
-      "query-group-by-for-each-unique-example-java"
-    );
-
-    var queryResult = ns.query(
-      NamespaceQueryParams.builder()
-        .aggregateBy(Map.of("count_by_tag", AggregateBy.count()))
-        .groupBy(List.of(GroupBy.expr("tag", GroupByFunction.forEachUnique("tags"))))
-        .build()
-    );
-
-    var aggregationGroups = queryResult.aggregationGroups().get();
-    System.out.println(aggregationGroups);
-    // [
-    //   {count_by_tag=2, tag=electronics},
-    //   {count_by_tag=1, tag=mobile}
-    // ]
-  }
-}
-```
-```python
-import turbopuffer
-
-tpuf = turbopuffer.Turbopuffer(
-    region="aws-us-west-2",  # pick the right region: https://turbopuffer.com/docs/regions
-)
-
-ns = tpuf.namespace(f'query-group-by-for-each-unique-example-py')
-
-result = ns.query(
-    aggregate_by={"count_by_tag": ("Count",)},
-    group_by=[{"tag": ("ForEachUnique", "tags")}],
-)
-print(result.aggregation_groups)
-# [
-#   Row(tag='electronics', count_by_tag=2),
-#   Row(tag='mobile', count_by_tag=1),
-# ]
-```
-```ruby
-require "turbopuffer"
-
-tpuf = Turbopuffer::Client.new(
-  region: "aws-us-west-2", # pick the right region: https://turbopuffer.com/docs/regions
-)
-
-ns = tpuf.namespace("query-group-by-for-each-unique-example-rb")
-
-result = ns.query(
-  aggregate_by: { count_by_tag: ["Count"] },
-  group_by: [{ tag: ["ForEachUnique", "tags"] }],
-)
-puts result.aggregation_groups
-# {tag: "electronics", count_by_tag: 2}
-# {tag: "mobile", count_by_tag: 1}
-```
-```rust
-use turbopuffer::Client;
-use turbopuffer::serde_json;
-use turbopuffer::types::{AggregateBy, GroupBy, GroupByFunction};
-
-#[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    // The API key is read from TURBOPUFFER_API_KEY. Create one here: https://turbopuffer.com/dashboard
-    let client = Client::builder()
-        .region("aws-us-west-2") // choose best region: https://turbopuffer.com/docs/regions
-        .build()?;
-
-    let ns = client.namespace("query-group-by-for-each-unique-example-rs");
-
-    let result = ns
-        .query()
-        .aggregate_by([("count_by_tag", AggregateBy::count())])
-        .group_by([GroupBy::expr([(
-            "tag",
-            GroupByFunction::for_each_unique("tags"),
-        )])])
-        .send()
-        .await?;
-    println!(
-        "{}",
-        serde_json::to_string_pretty(&result.aggregation_groups)?
-    );
-    // [
-    //   {"count_by_tag": 2, "tag": "electronics"},
-    //   {"count_by_tag": 1, "tag": "mobile"}
-    // ]
-
-    Ok(())
-}
-```
-```typescript
-import { Turbopuffer } from "@turbopuffer/turbopuffer";
-
-const tpuf = new Turbopuffer({
-  region: "aws-us-west-2", // pick the right region: https://turbopuffer.com/docs/regions
-});
-
-const ns = tpuf.namespace(`query-group-by-for-each-unique-example-ts`);
-
-const result = await ns.query({
-  aggregate_by: { count_by_tag: ["Count"] },
-  group_by: [{ tag: ["ForEachUnique", "tags"] }],
-});
-console.log(result.aggregation_groups);
-// [
-//   { tag: "electronics", count_by_tag: 2 },
-//   { tag: "mobile", count_by_tag: 1 },
-// ]
-```
-<!-- /multilang -->
-
-You can also combine `ForEachUnique` with regular grouping attributes:
-
-```jsonc
-{
-  "aggregate_by": {
-    "count_by_tag_and_status": ["Count"]
-  },
-  "group_by": [
-    {
-      "tag": ["ForEachUnique", "tags"]
-    },
-    "status"
-  ]
-}
-```
-
-This query returns aggregation groups for each combination of `tag` and
-`status`.
-
-To page through groups, set `top_k` to the page size and `offset` to the number
-of groups to skip. Groups are ordered by group key. The query below returns the
-second page of 100 colors:
-
-```json
-{
-  "aggregate_by": {
-    "count_by_color": ["Count"]
-  },
-  "group_by": ["color"],
-  "top_k": 100,
-  "offset": 100
-}
-```
-
-### Expressions
-
-In [`aggregate_by`](#param-aggregate_by) and [`group_by`](#param-group_by), you
-can compute a value from each document's attributes instead of using an
-attribute as is. For example, you can count events per hour, or average the time
-between two timestamps:
-
-```json
-{
-  "aggregate_by": {
-    "count": ["Count"],
-    "avg_duration_ms": ["Avg", ["Sub", "finished_at", "created_at"]]
-  },
-  "group_by": [{"hour": ["DateTrunc", "hour", "created_at"]}]
-}
-```
-
-The response has one group per hour. Documents without a `created_at` value
-form their own `null` group:
-
-```json
-{
-  "aggregation_groups": [
-    { "count": 1, "hour": null },
-    {
-      "avg_duration_ms": 60000.0,
-      "count": 2,
-      "hour": "2025-03-21T10:00:00.000000000Z"
-    },
-    {
-      "avg_duration_ms": 10000.0,
-      "count": 1,
-      "hour": "2025-03-21T11:00:00.000000000Z"
-    }
-  ]
-}
-```
-
-An expression is an attribute name, or one of these operators applied to other
-expressions:
-
-| Expression | Result |
-| --- | --- |
-| `["DateTrunc", unit, expr]` | The `datetime` truncated to the start of `unit`. |
-| `["DatePart", unit, expr]` | A `uint` with one part of the `datetime`: the second (0-59), minute (0-59), hour (0-23), or day of the month (1-31). |
-| `["Add", a, b]` | `a + b` |
-| `["Sub", a, b]` | `a - b`. For two `datetime` values, the difference in milliseconds as an `int`. |
-| `["Mul", a, b]` | `a * b` |
-| `["Div", a, b]` | `a / b`. Integer division truncates toward zero. |
-| `["Least", a, b]` | The smaller of `a` and `b`. |
-| `["Greatest", a, b]` | The larger of `a` and `b`. |
-| `["Cast", type, expr]` | The value of `expr` converted to `type`: `int`, `uint`, or `float`. |
-
-- `unit` is `second`, `minute`, `hour`, or `day`. `DateTrunc` and `DatePart`
-  use UTC, and only accept `datetime` values.
-- Both operands of `Add`, `Sub`, `Mul`, `Div`, `Least`, and `Greatest` must
-  have the same type: `int`, `uint`, or `float`. `Sub`, `Least`, and
-  `Greatest` also accept two `datetime` values. One operand can be a number,
-  and turbopuffer converts it to the type of the other operand:
-  `["Mul", "price", 100]`.
-- To combine attributes of different numeric types, convert one of them with
-  `Cast`: `["Add", "quantity", ["Cast", "int", "bonus"]]`. `Cast` accepts
-  `int`, `uint`, and `float` expressions, but not literal numbers. Casting a
-  `float` to an integer type rounds to the nearest integer, and rounds halfway
-  cases away from zero.
-- To avoid dividing by zero, use `Greatest` to set a lower bound on the
-  divisor: `["Div", "total", ["Greatest", "count", 1]]`.
-- If an operand is null, the result is null. `Sum`, `Avg`, `Min`, `Max`, and
-  `ApproxPercentile` skip null results, and in `group_by`, null results form
-  their own group.
-- An expression can have up to 16 operators, attributes, and numbers in total.
-
-The query returns HTTP 400 if an expression divides by zero, overflows,
-subtracts a larger `uint` from a smaller one, casts a value outside the range
-of the target type, or uses an operand of the wrong type.
+To count, sum or average attribute values across the documents that match the
+query's filters, set [`aggregate_by`](#param-aggregate_by) instead of
+`rank_by`. Add [`group_by`](#param-group_by) to compute them per group. To
+aggregate or group by a value computed from attributes, use an
+[expression](/docs/aggregations#expressions). See
+[Aggregations](/docs/aggregations) for examples.
 
 ### Multi-queries
 
@@ -3107,278 +2120,11 @@ console.log(weightedResult.results);
 ```
 <!-- /multilang -->
 
-The [results](#responsefield-results) contain a single list combining all the subquery results, sorted by descending RRF score.
-The RRF score for each row is reported in the `$dist` field.
-It is calculated as the sum of `weight / (rank_constant + rank)` across all subquery results.
+The results contain one list sorted by descending RRF score, reported in
+`$dist`. See [Reciprocal rank fusion](/docs/hybrid#reciprocal-rank-fusion) for how
+turbopuffer calculates the score and how to tune it.
 
-- `rank` is the position of the result in its subquery result list.
-  The first result has rank 1, the second rank 2, and so on.
-
-- `rank_constant` controls how much influence rank has on the RRF score.
-  Smaller values favor results near the top more strongly, while larger values make contributions more similar across positions in the result lists.
-  It defaults to 60 and can be set to any integer greater than zero.
-
-- `weight` is a per-subquery weight that controls how much the results of that subquery contribute.
-  Each subquery's weight defaults to 1 and can be set to any number greater than zero.
-  Exactly one weight must be provided for each subquery, in the same order as `queries`.
-
-```json
-["RRF", {
-  "rank_constant": 10,
-  "weights": [1.0, 0.5]
-}]
-```
-
-RRF reranking requires at least two subqueries and is not supported for aggregations.
-
-## Late interaction
-
-**Note:** Late-interaction (multi-vector) search is in private beta. [Contact
-us](/contact) to enable late interaction for your organization.
-
-Late-interaction models such as [ColBERT](https://arxiv.org/abs/2004.12832) represent a document (and a query) as a *set* of vectors (one per token), rather than a single dense vector.
-Searches compare every query token against every document token, which preserves fine-grained token interactions that are lost when multiple tokens are compressed into a single vector.
-
-To use late interaction, store the per-token vectors in a vector array attribute (`[][N]f32`) and enable the late interaction index[^tooltip-1]:
-
-```json
-"schema": {
-  "tokens": {
-    "type": "[][128]f32",
-    "ann": {
-      "late_interaction": true
-    }
-  }
-}
-```
-
-Every vector in the array must have the same dimensionality (`N`).
-A document may have any number of token vectors (up to our [document size limit](/docs/limits)).
-
-### Queries
-
-Pass a query as an array of vectors with `ANN` to rank documents with late interaction. `ANN` uses the index to retrieve candidates approximately, then rescores them with exact late-interaction scoring. Each document's `$dist` is the sum of the distance from each query vector to its closest vector in the document (lower is better), and results are ordered ascending:
-
-<!-- multilang -->
-```bash
-# choose best region: https://turbopuffer.com/docs/regions
-# Each query vector contributes the distance to its nearest document vector; the document score is their sum.
-curl https://aws-us-west-2.turbopuffer.com/v2/namespaces/query-late-interaction-example-curl/query \
-  -X POST --fail-with-body \
-  -H "Authorization: Bearer $TURBOPUFFER_API_KEY" \
-  -H 'Content-Type: application/json' \
-  -d '{
-   "rank_by": [
-     "tokens",
-     "ANN",
-     [[0.4, 0.3], [1.0, 0.0]]
-   ],
-   "limit": 10
- }'
-```
-```cs
-// dotnet add package Turbopuffer
-using System;
-using System.Collections.Generic;
-using Turbopuffer;
-using Turbopuffer.Models.Namespaces;
-
-using var tpuf = new TurbopufferClient
-{
-    // API tokens are created in the dashboard: https://turbopuffer.com/dashboard
-    // Loaded from TURBOPUFFER_API_KEY env var by default. Override if necessary:
-    // ApiKey = "...",
-
-    // Pick the right region: https://turbopuffer.com/docs/regions
-    Region = "aws-us-west-2",
-};
-
-var ns = tpuf.Namespace("query-late-interaction-example-csharp");
-
-// Each query vector contributes the distance to its nearest document vector; the document score is their sum.
-var result = await ns.Query(
-    new NamespaceQueryParams
-    {
-        RankBy = RankBy.Ann("tokens", new[] { new[] { 0.4f, 0.3f }, new[] { 1.0f, 0.0f } }),
-        Limit = 10,
-    }
-);
-foreach (var row in result.GetRows())
-{
-    Console.WriteLine(row);
-}
-```
-```go
-package main
-
-import (
-	"context"
-	"fmt"
-	"os"
-
-	"github.com/turbopuffer/turbopuffer-go/v2"
-	"github.com/turbopuffer/turbopuffer-go/v2/option"
-)
-
-func main() {
-	ctx := context.Background()
-	tpuf := turbopuffer.NewClient(
-		// API tokens are created in the dashboard: https://turbopuffer.com/dashboard
-		option.WithAPIKey(os.Getenv("TURBOPUFFER_API_KEY")),
-		// Pick the right region: https://turbopuffer.com/docs/regions
-		option.WithRegion("aws-us-west-2"),
-	)
-
-	ns := tpuf.Namespace("query-late-interaction-example-go")
-
-	// Each query vector contributes the distance to its nearest document vector; the document score is their sum.
-	// If an error occurs, this call raises an error if a retry was not successful.
-	result, err := ns.Query(
-		ctx,
-		turbopuffer.NamespaceQueryParams{
-			RankBy: turbopuffer.NewRankByAnnMulti("tokens", [][]float32{{0.4, 0.3}, {1.0, 0.0}}),
-			Limit: turbopuffer.LimitParam{
-				Total: 10,
-			},
-		},
-	)
-	if err != nil {
-		panic(err)
-	}
-	fmt.Print(turbopuffer.PrettyPrint(result.Rows))
-}
-```
-```java
-package com.turbopuffer.docs;
-
-import com.turbopuffer.client.okhttp.*;
-import com.turbopuffer.models.namespaces.*;
-import java.util.*;
-
-public class QueryLateInteraction {
-
-  public static void main(String[] args) {
-    var tpuf = TurbopufferOkHttpClient.builder()
-      .fromEnv()
-      // API tokens are created in the dashboard: https://turbopuffer.com/dashboard
-      .apiKey(System.getenv("TURBOPUFFER_API_KEY"))
-      .region("aws-us-west-2") // choose best region: https://turbopuffer.com/docs/regions
-      .build();
-
-    var ns = tpuf.namespace("query-late-interaction-example-java");
-
-    // Each query vector contributes the distance to its nearest document vector; the document score is their sum.
-    var result = ns.query(
-      NamespaceQueryParams.builder()
-        .rankBy(RankBy.ann("tokens", List.of(List.of(0.4f, 0.3f), List.of(1.0f, 0.0f))))
-        .limit(10)
-        .build()
-    );
-    System.out.println(result.rows().get());
-  }
-}
-```
-```python
-# $ pip install turbopuffer
-import turbopuffer
-import os
-
-tpuf = turbopuffer.Turbopuffer(
-    # API tokens are created in the dashboard: https://turbopuffer.com/dashboard
-    api_key=os.getenv("TURBOPUFFER_API_KEY"),
-    # Pick the right region: https://turbopuffer.com/docs/regions
-    region="aws-us-west-2",
-)
-
-ns = tpuf.namespace(f'query-late-interaction-example-py')
-
-# Each query vector contributes the distance to its nearest document vector; the document score is their sum.
-# If an error occurs, this call raises a turbopuffer.APIError if a retry was not successful.
-result = ns.query(
-    rank_by=("tokens", "ANN", [[0.4, 0.3], [1.0, 0.0]]),
-    limit=10,
-)
-print(result.rows)
-```
-```ruby
-# $ gem install turbopuffer
-require "turbopuffer"
-
-tpuf = Turbopuffer::Client.new(
-  # API tokens are created in the dashboard: https://turbopuffer.com/dashboard
-  api_key: ENV["TURBOPUFFER_API_KEY"],
-  # Pick the right region: https://turbopuffer.com/docs/regions
-  region: "aws-us-west-2",
-)
-
-ns = tpuf.namespace("query-late-interaction-example-rb")
-
-# Each query vector contributes the distance to its nearest document vector; the document score is their sum.
-# If an error occurs, this call raises a Turbopuffer::Errors::APIError if a retry was not successful.
-result = ns.query(
-  rank_by: ["tokens", "ANN", [[0.4, 0.3], [1.0, 0.0]]],
-  limit: 10,
-)
-puts result.rows
-```
-```rust
-// $ cargo add turbopuffer tokio --features tokio/full
-use turbopuffer::Client;
-use turbopuffer::serde_json;
-use turbopuffer::types::RankBy;
-
-#[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    // The API key is read from TURBOPUFFER_API_KEY. Create one here: https://turbopuffer.com/dashboard
-    let client = Client::builder()
-        .region("aws-us-west-2") // choose best region: https://turbopuffer.com/docs/regions
-        .build()?;
-
-    let ns = client.namespace("query-late-interaction-example-rs");
-
-    // Each query vector contributes the distance to its nearest document vector; the document score is their sum.
-    // If an error occurs, this call returns a turbopuffer::Error once retries are exhausted.
-    let result = ns
-        .query()
-        .rank_by(RankBy::ann("tokens", [[0.4, 0.3], [1.0, 0.0]]))
-        .limit(10)
-        .send()
-        .await?;
-    println!("{}", serde_json::to_string_pretty(&result.rows)?);
-
-    Ok(())
-}
-```
-```typescript
-// $ npm install @turbopuffer/turbopuffer
-import { Turbopuffer } from "@turbopuffer/turbopuffer";
-
-const tpuf = new Turbopuffer({
-  // API tokens are created in the dashboard: https://turbopuffer.com/dashboard
-  apiKey: process.env.TURBOPUFFER_API_KEY,
-  // Pick the right region: https://turbopuffer.com/docs/regions
-  region: "aws-us-west-2",
-});
-
-const ns = tpuf.namespace(`query-late-interaction-example-ts`);
-
-// Each query vector contributes the distance to its nearest document vector; the document score is their sum.
-const result = await ns.query({
-  rank_by: ["tokens", "ANN", [[0.4, 0.3], [1.0, 0.0]]],
-  limit: 10,
-});
-console.log(result.rows);
-```
-<!-- /multilang -->
-
-For situations that require perfect recall and can tolerate slower performance, you can use the `kNN` operator instead:
-
-```json
-"rank_by": ["tokens", "kNN", [[0.4, 0.3], [0.2, 0.1]]],
-"limit": 10
-```
-
-## Diversification
+### Diversification
 
 The [limit.per](#param-limit) parameter is a simple mechanism for increasing the
 diversity of results. For example, to ensure that no category appears more than
@@ -3600,7 +2346,7 @@ console.log(result.rows);
 ```
 <!-- /multilang -->
 
-## Pagination
+### Pagination
 
 For full-text and vector search, you have two main options. If you're letting
 your users paginate through hits with an infinite scrolling experience, the
@@ -3625,11 +2371,31 @@ If you're letting users jump to arbitrary page numbers, use `offset` with
 may want to request a large number of hits in the first place, cache them, and
 implement pagination on the client side.
 
-When [Ordering by Attributes](#ordering-by-attributes), you can page through
+When [ordering by attributes](#ordering-by-attributes), you can page through
 results by advancing a filter on the order attribute. For example, to paginate
 by id, advance a greater-than filter on id:
 
 <!-- multilang -->
+```bash
+# Request the next page: replace 1 with the id of the last row on the previous page.
+# Stop when a page returns fewer rows than the limit.
+# choose best region: https://turbopuffer.com/docs/regions
+curl https://aws-us-west-2.turbopuffer.com/v2/namespaces/query-pagination-example-curl/query \
+  -X POST --fail-with-body \
+  -H "Authorization: Bearer $TURBOPUFFER_API_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{
+   "filters": [
+     "And",
+     [
+       ["timestamp", "Gte", "2024-01-01T00:00:00.000Z"],
+       ["id", "Gt", 1]
+     ]
+   ],
+   "rank_by": ["id", "asc"],
+   "limit": 1000
+ }'
+```
 ```cs
 // dotnet add package Turbopuffer
 using System;
@@ -3925,288 +2691,18 @@ while (true) {
 ```
 <!-- /multilang -->
 
-## kNN (exact search)
+## Billing
 
-Use `kNN` instead of `ANN` when you need exact nearest neighbor results rather than
-approximate results. kNN performs an exhaustive search, computing the exact distance
-from the query vector to every document matching the filters. Because kNN computes
-distances to all matching documents, latency scales linearly with the number of
-documents matching the filters and can be significantly higher than ANN queries.
+turbopuffer bills each query for the data it queries plus the data it returns.
+Data queried is the logical size of the namespace, with a 1.28 GB minimum and
+marginal discounts for large namespaces. Each response's
+[`billing`](#responsefield-billing) field shows the billable bytes. See
+[query billing](/pricing#faq-query-billing) for rates and discounts.
 
-**When to use kNN vs ANN:**
-- Use `ANN` (default) for large-scale search where slight approximation is acceptable and speed matters
-- Use `kNN` when you need guaranteed exact results over a filtered subset of your data
+[Late-interaction](/docs/vector#late-interaction) `ANN` queries are billed as two queries.
 
-<!-- multilang -->
-```bash
-# choose best region: https://turbopuffer.com/docs/regions
-curl https://aws-us-west-2.turbopuffer.com/v2/namespaces/query-knn-example-curl/query \
-  -X POST --fail-with-body \
-  -H "Authorization: Bearer $TURBOPUFFER_API_KEY" \
-  -H 'Content-Type: application/json' \
-  -d '{
-   "rank_by": [
-     "vector",
-     "kNN",
-     [0.1, 0.1]
-   ],
-   "filters": [
-     "category",
-     "Eq",
-     "A"
-   ],
-   "limit": 10
- }'
-
-# Response payload
-# {
-#   "rows": [
-#     { "$dist": 0.2, "id": 1 },
-#     { "$dist": 0.7, "id": 2 }
-#   ]
-# }
-```
-```cs
-// dotnet add package Turbopuffer
-using System;
-using System.Collections.Generic;
-using Turbopuffer;
-using Turbopuffer.Models.Namespaces;
-
-using var tpuf = new TurbopufferClient
-{
-    // API tokens are created in the dashboard: https://turbopuffer.com/dashboard
-    // Loaded from TURBOPUFFER_API_KEY env var by default. Override if necessary:
-    // ApiKey = "...",
-
-    // Pick the right region: https://turbopuffer.com/docs/regions
-    Region = "aws-us-west-2",
-};
-
-var ns = tpuf.Namespace("query-knn-example-csharp");
-
-// kNN performs exact nearest neighbor search over filtered results
-var result = await ns.Query(
-    new NamespaceQueryParams
-    {
-        RankBy = RankBy.Knn("vector", new[] { 0.1f, 0.1f }),
-        Filters = Filter.Eq("category", "A"),
-        Limit = 10,
-    }
-);
-foreach (var row in result.GetRows())
-{
-    Console.WriteLine(row);
-}
-// Prints a list of row-oriented documents:
-// {"$dist": 0.2, "id": 1}
-// {"$dist": 0.7, "id": 2}
-```
-```go
-package main
-
-import (
-	"context"
-	"fmt"
-	"os"
-
-	"github.com/turbopuffer/turbopuffer-go/v2"
-	"github.com/turbopuffer/turbopuffer-go/v2/option"
-)
-
-func main() {
-	ctx := context.Background()
-	tpuf := turbopuffer.NewClient(
-		// API tokens are created in the dashboard: https://turbopuffer.com/dashboard
-		option.WithAPIKey(os.Getenv("TURBOPUFFER_API_KEY")),
-		option.WithRegion("aws-us-west-2"), // choose best region: https://turbopuffer.com/docs/regions
-	)
-
-	ns := tpuf.Namespace("query-knn-example-go")
-
-	// kNN performs exact nearest neighbor search over filtered results
-	result, err := ns.Query(
-		ctx,
-		turbopuffer.NamespaceQueryParams{
-			RankBy:  turbopuffer.NewRankByKnn("vector", []float32{0.1, 0.1}),
-			Filters: turbopuffer.NewFilterEq("category", "A"),
-			Limit: turbopuffer.LimitParam{
-				Total: 10,
-			},
-		},
-	)
-	if err != nil {
-		panic(err)
-	}
-	fmt.Print(turbopuffer.PrettyPrint(result.Rows))
-
-	// Returns a row-oriented result:
-	// [
-	//   {"id": 1, "$dist": 0.2},
-	//   {"id": 2, "$dist": 0.7}
-	// ]
-}
-```
-```java
-package com.turbopuffer.docs;
-
-import com.turbopuffer.client.okhttp.*;
-import com.turbopuffer.models.namespaces.*;
-import java.util.*;
-
-public class QueryKnn {
-
-  public static void main(String[] args) {
-    var tpuf = TurbopufferOkHttpClient.builder()
-      .fromEnv()
-      // API tokens are created in the dashboard: https://turbopuffer.com/dashboard
-      .apiKey(System.getenv("TURBOPUFFER_API_KEY"))
-      .region("aws-us-west-2") // choose best region: https://turbopuffer.com/docs/regions
-      .build();
-
-    var ns = tpuf.namespace("query-knn-example-java");
-
-    // kNN performs exact nearest neighbor search over filtered results
-    var result = ns.query(
-      NamespaceQueryParams.builder()
-        .rankBy(RankBy.knn("vector", List.of(0.1f, 0.1f)))
-        .filters(Filter.eq("category", "A"))
-        .limit(10)
-        .build()
-    );
-    System.out.println(result.rows().get());
-    // Prints a list of row-oriented documents:
-    // [
-    //   {id=1, $dist=0.2},
-    //   {id=2, $dist=0.7}
-    // ]
-  }
-}
-```
-```python
-# $ pip install turbopuffer
-import turbopuffer
-import os
-
-tpuf = turbopuffer.Turbopuffer(
-    # API tokens are created in the dashboard: https://turbopuffer.com/dashboard
-    api_key=os.getenv("TURBOPUFFER_API_KEY"),
-    region="aws-us-west-2", # choose best region: https://turbopuffer.com/docs/regions
-)
-
-ns = tpuf.namespace(f'query-knn-example-py')
-
-# kNN performs exact nearest neighbor search over filtered results
-result = ns.query(
-    rank_by=("vector", "kNN", [0.1, 0.1]),
-    filters=("category", "Eq", "A"),
-    limit=10,
-)
-print(result.rows)
-
-# Prints a list of row-oriented documents:
-# [
-#   Row(id=1, vector=None, $dist=0.2),
-#   Row(id=2, vector=None, $dist=0.7)
-# ]
-```
-```ruby
-# $ gem install turbopuffer
-require "turbopuffer"
-
-tpuf = Turbopuffer::Client.new(
-  # API tokens are created in the dashboard: https://turbopuffer.com/dashboard
-  api_key: ENV["TURBOPUFFER_API_KEY"],
-  region: "aws-us-west-2", # choose best region: https://turbopuffer.com/docs/regions
-)
-
-ns = tpuf.namespace("query-knn-example-rb")
-
-# kNN performs exact nearest neighbor search over filtered results
-result = ns.query(
-  rank_by: [
-    "vector",
-    "kNN",
-    [0.1, 0.1],
-  ],
-  filters: [
-    "category",
-    "Eq",
-    "A",
-  ],
-  limit: 10,
-)
-puts result.rows
-
-# Prints a list of row-oriented documents:
-# {id: 1, dist: 0.2}
-# {id: 2, dist: 0.7}
-```
-```rust
-// $ cargo add turbopuffer tokio --features tokio/full
-use turbopuffer::Client;
-use turbopuffer::serde_json;
-use turbopuffer::types::{Filter, RankBy};
-
-#[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    // The API key is read from TURBOPUFFER_API_KEY. Create one here: https://turbopuffer.com/dashboard
-    let client = Client::builder()
-        .region("aws-us-west-2") // choose best region: https://turbopuffer.com/docs/regions
-        .build()?;
-
-    let ns = client.namespace("query-knn-example-rs");
-
-    // kNN performs exact nearest neighbor search over filtered results
-    let result = ns
-        .query()
-        .rank_by(RankBy::knn("vector", [0.1, 0.1]))
-        .filters(Filter::eq("category", "A"))
-        .limit(10)
-        .send()
-        .await?;
-    println!("{}", serde_json::to_string_pretty(&result.rows)?);
-
-    // Prints the row-oriented results:
-    // [
-    //   {"id": 1, "$dist": 0.2},
-    //   {"id": 2, "$dist": 0.7}
-    // ]
-
-    Ok(())
-}
-```
-```typescript
-// $ npm install @turbopuffer/turbopuffer
-import { Turbopuffer } from "@turbopuffer/turbopuffer";
-
-const tpuf = new Turbopuffer({
-  // API tokens are created in the dashboard: https://turbopuffer.com/dashboard
-  apiKey: process.env.TURBOPUFFER_API_KEY,
-  region: "aws-us-west-2", // choose best region: https://turbopuffer.com/docs/regions
-});
-
-const ns = tpuf.namespace(`query-knn-example-ts`);
-
-// kNN performs exact nearest neighbor search over filtered results
-const result = await ns.query({
-  rank_by: [
-    "vector",
-    "kNN",
-    [0.1, 0.1],
-  ],
-  filters: [
-    "category",
-    "Eq",
-    "A",
-  ],
-  limit: 10,
-});
-console.log(result.rows);
-```
-<!-- /multilang -->
-
-[^tooltip-1]: To accelerate late-interaction search we build a special vector index that identifies high-quality candidate documents, which we then rescore using late interaction. See the [MUVERA paper](https://arxiv.org/abs/2405.19504) for details.
+Queries on a [pinned namespace](/docs/pinning#pricing) aren't billed for data
+queried. Pinning bills by GB-hours instead.
 
 
 ---

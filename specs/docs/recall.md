@@ -4,14 +4,14 @@ POST /v1/namespaces/:namespace/_debug/recall
 
 Measures search recall on a namespace.
 
-Evaluate recall for documents in a namespace. When you call this endpoint, it selects `num` random vectors that were
-previously inserted. For each of these vectors, it performs an ANN index search
-as well as a ground
-truth exhaustive search.
+Measure the recall of a namespace's vector index. turbopuffer picks `num` random
+vectors from the namespace and runs two searches for each: an approximate nearest
+neighbor (ANN) search on the index and an exhaustive search for the true nearest
+neighbors. Requires an API key with the [`read`](/docs/api-overview#roles) role.
 
 Recall is calculated as the ratio of matching vectors between the two search
 results. This endpoint also returns the average number of results returned from
-both the ANN index search and the exhaustive search (ideally, these are equal).
+both the ANN index search and the exhaustive search. Ideally, these are equal.
 Example of 90% recall@10:
 
 ```
@@ -40,34 +40,42 @@ Example of 90% recall@10:
  ▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒               ▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒
 ```
 
-We use this endpoint internally to measure recall. See this [blog
-post](/blog/continuous-recall) for more.
+For an example of how turbopuffer uses this endpoint internally, see our [blog
+post](/blog/continuous-recall).
 
-This endpoint can run asynchronously.
-See [Asynchronous requests](/docs/api-overview#asynchronous-requests).
+**Note:** This endpoint can run asynchronously. See [Asynchronous requests](/docs/api-overview#asynchronous-requests).
 
 ## Request
 
-  **num** number
+  **num** integer
 default: 25
 
-number of searches to run.
+The number of searches to run. When `rank_by` is set, omit `num` or set it
+    to 1.
 
   ---
-  **top_k** number
+  **top_k** integer
 default: 10
 
-search for top_k nearest neighbors.
+The number of nearest neighbors each search returns.
 
   ---
   **filters** object
 optional
 
-filter by attributes, see [filtering
-    parameters](/docs/filtering) for more info.
+Filters to apply to both searches, with the same syntax as
+    [query filters](/docs/filtering).
+
+  ---
+  **include_ground_truth** boolean
+default: false
+
+Whether to return each search's query vector and true nearest neighbors in
+    `ground_truth`.
 
   ---
   **rank_by** array
+optional
 
 The [ranking function](/docs/query#param-rank_by) to evaluate recall for.
   If this field is provided `num` must be either `null` or `1`.
@@ -76,7 +84,7 @@ The [ranking function](/docs/query#param-rank_by) to evaluate recall for.
 
 **avg_recall** number
 
-The average recall across all sampled queries, expressed as a decimal between 0 and 1. A value of 1.0 indicates perfect recall (100% of exhaustive search results were found by the approximate nearest neighbour search).
+The average recall across all sampled queries, expressed as a decimal between 0 and 1. A value of 1.0 indicates perfect recall (the ANN search found every result of the exhaustive search).
 
 **avg_exhaustive_count** number
 
@@ -84,7 +92,15 @@ The average number of results returned by the exhaustive search across all queri
 
 **avg_ann_count** number
 
-The average number of results returned by the approximate nearest neighbor index search across all queries. In most cases this should equal `avg_exhaustive_count`.
+The average number of results returned by the ANN search across all queries. In most cases this should equal `avg_exhaustive_count`.
+
+**ground_truth** array
+
+Only present when `include_ground_truth` is `true`. One object per search:
+
+- `query_vector` (array of numbers) is the vector the search used.
+- `nearest_neighbors` (array of documents) are the true nearest neighbors from
+  the exhaustive search, with their distances and vectors.
 
 ## Examples
 
@@ -263,8 +279,7 @@ How to interpret this response:
 Billed as queries when `avg_recall` is at least 0.9 and the namespace is not empty. The number of queries is one per sample per 100K documents, with a
 minimum of `num` queries. 
 
-For example, `num=30` on a 1M document namespace is billed as 300 queries.
-On a smaller namespace with under 100K documents and `num=30`, it would be 30 queries.
+For example, `num=30` on a 1M document namespace is billed as 300 queries. On a smaller namespace with under 100K documents and `num=30`, it would be 30 queries.
 
 
 ---

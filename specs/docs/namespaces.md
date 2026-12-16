@@ -7,30 +7,32 @@ Lists the namespaces in your organization.
 **List Namespaces** (Listing namespaces with a prefix filter.)
 - List Namespaces: p50=32ms, p90=41ms, p99=66ms
 
-Paginate through your namespaces. Paginate through the list of namespaces, optionally with a given prefix. You can retrieve more information about a specific namespace with the [metadata endpoint](/docs/metadata).
-
-This endpoint is available to API keys with list or admin permissions.
+Page through the namespaces in your organization, optionally filtered by prefix.
+For details about one namespace, use the [metadata endpoint](/docs/metadata).
+Requires an API key with the [`list`](/docs/api-overview#roles) role. The `read`
+role doesn't include `list`.
 
 ## Request
 
 **cursor** string
 optional
 
-retrieve the next page of results (pass `next_cursor` from the response payload)
+Pass the previous response's `next_cursor` to get the next page.
 
 ---
 
 **prefix** string
 optional
 
-retrieve only namespaces that match the prefix, e.g. `foo` would return `foo` and `foo-bar`.
+Return only namespaces whose names start with the prefix. For example, `foo`
+returns `foo` and `foo-bar`.
 
 ---
 
-**page_size** string
+**page_size** integer
 default: 100
 
-limit the number of results per page (max of 1000)
+The maximum number of namespaces to return per page, from 1 to 1,000.
 
 ## Response
 
@@ -215,6 +217,10 @@ for await (const namespace of tpuf.namespaces({ prefix: "products-" })) {
 }
 ```
 <!-- /multilang -->
+
+## Billing
+
+turbopuffer doesn't bill requests to list namespaces.
 
 
 ---

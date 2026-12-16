@@ -7,19 +7,21 @@ Creates, updates, or deletes documents.
 **Upsert** (Time for the batch to be durably acknowledged by object storage. Documents are immediately available to consistent reads after this.)
 - Upsert latency (512kb docs): p50=165ms, p90=248ms, p99=850ms
 
-A `:namespace` is an isolated set of documents and is implicitly created when
+A `:namespace` is an isolated set of documents. A namespace is implicitly created when
 the first document is inserted, or explicitly created with
-[`create_namespace`](#param-create_namespace). Namespace names must match
-`[A-Za-z0-9-_.]{1,128}`.
+[`create_namespace`](#param-create_namespace). Namespace names must match `[A-Za-z0-9-_.]{1,128}`. Requires an API key with the
+[`write`](/docs/api-overview#roles) role.
 
-We recommend creating a namespace per isolated document space instead of filtering when possible.
+Create a namespace per isolated document space instead of filtering when possible.
 Large batches of writes are highly encouraged to maximize throughput and minimize cost. Write requests
-can have a payload size of up to 512 MB. See [Performance](/docs/performance).
+can have a payload size of up to 512 MB. For more information, see [Performance](/docs/performance).
 
 Within a namespace, documents are uniquely referred to by their ID. Document IDs are unsigned 64-bit
 integers, 128-bit UUIDs, or strings up to 64 bytes.
 
 [arch]: /architecture
+
+## Supported operations
 
 turbopuffer supports the following types of writes:
 
@@ -117,10 +119,6 @@ Example:
 ]
 ```
 
-Patches are billed for the size of the patched attributes (not the full written
-documents), plus the cost of one query per write request (to read all the patched
-documents touched by the request).
-
 ---
 
 **patch_columns** object
@@ -181,8 +179,8 @@ of the document with the matching ID.
 
 Native embedding runs before `upsert_condition` is evaluated. If a row omits
 its target vector, turbopuffer embeds the source attribute before evaluating the
-condition. Embedding tokens are billed and count toward embedding rate limits
-even if the condition skips the write. Supply the target vector to avoid native
+condition. Embedding counts toward embedding rate limits even if the condition
+skips the write. Supply the target vector to avoid native
 embedding for that row.
 
 The condition syntax matches the [`filters` parameter in the query
@@ -279,8 +277,6 @@ Example:
 }
 ```
 
-`patch_by_filter` is billed as a write and two queries (one for the filter, one for the patch).
-
 ---
 
 **delete_by_filter** object
@@ -310,9 +306,6 @@ Example:
   123
 ]
 ```
-
-`delete_by_filter` is billed the same as normal deletes, plus the cost of one
-query per write request (to determine which IDs to delete).
 
 ---
 
@@ -372,15 +365,10 @@ Copy all documents from another namespace into this one. The destination namespa
 you are copying into must be empty. The initial request currently cannot make
 schema changes or contain documents.
 
-Copying is billed at up to a 75% write discount (a 50% copy discount that stacks
-with the up to 50% discount for batched writes). This is a faster, cheaper
-alternative to re-upserting documents for backups and namespaces that share
+Copying is a faster, [cheaper](#billing) alternative to re-upserting documents for backups and namespaces that share
 documents. See the [cross-region backups guide](/docs/backups) for an example.
 For same-region use cases, consider [`branch_from_namespace`](/docs/branching)
 which completes instantly regardless of namespace size.
-
-For copies from another region, the logical size copied is also billed as
-returned bytes. Same-region copies do not bill returned bytes.
 
 To copy a namespace from a different organization, region, or cloud provider, instead of providing the
 namespace as a string, provide an object with the following fields:
@@ -406,7 +394,7 @@ destination will continue indexing from the same point. For example, you can
 copy into a namespace with more shards to increase indexing throughput.
 
 The destination also inherits the source namespace's
-[`read_only`](/docs/metadata#change-metadata) setting. The setting can be changed
+[`read_only`](/docs/update-metadata#param-read_only) setting. The setting can be changed
 independently on the destination after the copy completes.
 
 For cross-region copies from a namespace with customer-managed encryption, you must explicitly specify a
@@ -445,10 +433,10 @@ After branching, both namespaces are fully independent — reads, writes, querie
 and deletes on one namespace do not affect the other.
 
 The branch inherits the source namespace's
-[`read_only`](/docs/metadata#change-metadata) setting when it is created. It
+[`read_only`](/docs/update-metadata#param-read_only) setting when it is created. It
 can be changed independently afterwards.
 
-Branching is billed at a flat rate of $0.032. See the [branching
+See the [branching
 guide](/docs/branching) for details, examples, and guidance on when to use
 branching vs `copy_from_namespace`.
 
@@ -547,7 +535,7 @@ Once set, all subsequent writes to this namespace will be encrypted, but data wr
 
 Currently, turbopuffer does not re-encrypt data when you rotate key versions, meaning old data will remain encrypted using older key versions, while fresh writes will be encrypted using the latest versions.
 **Revoking old key versions will cause data loss.**
-To re-encrypt your data using a more recent key, use the [export](/docs/export) API to re-upsert into a new namespace,
+To re-encrypt your data using a more recent key, [export](/docs/export) the documents and upsert them into a new namespace,
 or use [`copy_from_namespace`](#param-copy_from_namespace) with a different `encryption` key to copy to a newly encrypted namespace.
 
 Example (GCP):
@@ -571,7 +559,7 @@ Example (AWS):
 **disable_backpressure** boolean
 default: false
 
-Disables HTTP 429 backpressure on writes when unindexed data exceeds 2 GB or 1 million rows, whichever comes first. Useful for initial data loading or bulk updates. When disabled, strongly consistent queries return errors above these thresholds, so use [eventual consistency](/docs/query#param-consistency) instead. Eventually consistent queries search only the first 128 MiB of unindexed data.
+Disables [HTTP 429](/docs/errors#429-too-many-requests) backpressure on writes when unindexed data exceeds 2 GB or 1 million rows, whichever comes first. Useful for initial data loading or bulk updates. When disabled, strongly consistent queries return errors above these thresholds, so use [eventual consistency](/docs/query#param-consistency) instead. Eventually consistent queries search only the first 128 MiB of unindexed data.
 
 These thresholds are measured per namespace, not per shard. A sharded namespace
 has a single write-ahead log, and the limits are counted across that whole log,
@@ -1652,10 +1640,8 @@ The operation will return the actual number of documents written (upserted,
 patched, or deleted).
 
 Internally, the operation performs a query (one per batch) to determine which
-documents match the condition, so it is billed as both a query and a write
-operation. If the condition is not met, the write is skipped and no write bytes
-are billed. Query billing still applies. Native embedding billing and rate
-limits also apply when turbopuffer generates a vector before evaluating the
+documents match the condition. If the condition is not met, the write is
+skipped. Native embedding rate limits also apply when turbopuffer generates a vector before evaluating the
 condition.
 
 The condition syntax matches the [`filters` parameter in the query
@@ -2241,13 +2227,149 @@ console.log(results.rows!.length); // 3
 ```
 <!-- /multilang -->
 
+### Delete by ID
+
+To delete documents whose IDs you know, pass them in [`deletes`](#param-deletes).
+
+<!-- multilang -->
+```bash
+# choose best region: https://turbopuffer.com/docs/regions
+curl https://aws-us-west-2.turbopuffer.com/v2/namespaces/write-delete-example-curl \
+  -X POST --fail-with-body \
+  -H "Authorization: Bearer $TURBOPUFFER_API_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{"deletes": [2, 3]}'
+```
+```cs
+// dotnet add package Turbopuffer
+using System;
+using System.Collections.Generic;
+using Turbopuffer;
+using Turbopuffer.Models.Namespaces;
+
+using var tpuf = new TurbopufferClient
+{
+    // Pick the right region: https://turbopuffer.com/docs/regions
+    Region = "aws-us-west-2",
+};
+
+var ns = tpuf.Namespace("write-delete-example-csharp");
+
+// If an error occurs, this call raises a TurbopufferApiException if a retry was
+// not successful.
+await ns.Write(new NamespaceWriteParams { Deletes = [1L, 2L] });
+```
+```go
+package main
+
+import (
+	"context"
+
+	"github.com/turbopuffer/turbopuffer-go/v2"
+	"github.com/turbopuffer/turbopuffer-go/v2/option"
+)
+
+func main() {
+	ctx := context.Background()
+	tpuf := turbopuffer.NewClient(
+		option.WithRegion("aws-us-west-2"), // choose best region: https://turbopuffer.com/docs/regions
+	)
+
+	ns := tpuf.Namespace("write-delete-example-go")
+
+	// If an error occurs, this call raises an error if a retry was not successful.
+	if _, err := ns.Write(
+		ctx,
+		turbopuffer.NamespaceWriteParams{
+			Deletes: []any{2, 3},
+		},
+	); err != nil {
+		panic(err)
+	}
+}
+```
+```java
+package com.turbopuffer.docs;
+
+import com.turbopuffer.client.okhttp.*;
+import com.turbopuffer.models.namespaces.*;
+import java.util.*;
+
+public class WriteDelete {
+
+  public static void main(String[] args) {
+    var tpuf = TurbopufferOkHttpClient.builder()
+      .fromEnv()
+      .region("aws-us-west-2") // choose best region: https://turbopuffer.com/docs/regions
+      .build();
+
+    var ns = tpuf.namespace("write-delete-example-java");
+
+    // If an error occurs, this call raises a TurbopufferServiceException if a retry was
+    // not successful.
+    ns.write(NamespaceWriteParams.builder().addDelete(1).addDelete(2).build());
+  }
+}
+```
+```python
+import turbopuffer
+
+tpuf = turbopuffer.Turbopuffer(
+    region='aws-us-west-2', # choose best region: https://turbopuffer.com/docs/regions
+)
+
+ns = tpuf.namespace(f'write-delete-example-py')
+# If an error occurs, this call raises a turbopuffer.APIError if a retry was not successful.
+ns.write(deletes=[2, 3])
+```
+```ruby
+require "turbopuffer"
+
+tpuf = Turbopuffer::Client.new(
+  region: "aws-us-west-2", # choose best region: https://turbopuffer.com/docs/regions
+)
+
+ns = tpuf.namespace("write-delete-example-rb")
+# If an error occurs, this call raises a Turbopuffer::Errors::APIError if a retry was not successful.
+ns.write(deletes: [2, 3])
+```
+```rust
+use turbopuffer::Client;
+
+#[tokio::main]
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    // The API key is read from TURBOPUFFER_API_KEY. Create one here: https://turbopuffer.com/dashboard
+    let client = Client::builder()
+        .region("aws-us-west-2") // choose best region: https://turbopuffer.com/docs/regions
+        .build()?;
+
+    let ns = client.namespace("write-delete-example-rs");
+    let result = ns.write().deletes([2, 3]).send().await?;
+    println!("{}", result.rows_affected); // 2
+
+    Ok(())
+}
+```
+```typescript
+import { Turbopuffer } from "@turbopuffer/turbopuffer";
+
+const tpuf = new Turbopuffer({
+  region: "aws-us-west-2", // choose best region: https://turbopuffer.com/docs/regions
+});
+
+// Instantiate an object to work with a namespace
+const ns = tpuf.namespace(`write-delete-example-ts`);
+await ns.write({ deletes: [2, 3] });
+```
+<!-- /multilang -->
+
 ### Delete by filter
 
 To delete documents that match a filter, use `delete_by_filter`. This operation will return
 the actual number of documents removed.
 
-Because the operation internally issues a query to determine which documents to
-delete, this operation is billed as both a query and a write operation.
+The operation internally issues a query to determine which documents to
+delete.
 
 If `delete_by_filter` is used in the same request as other write operations,
 `delete_by_filter` will be applied before the other operations. This allows you
@@ -2607,7 +2729,7 @@ console.log(results.rows!.length); // 1
 
 To patch a dynamically determined set of documents, use `patch_by_filter`. This operation will return the actual number of documents updated. When [`rows_remaining`](#responsefield-rows_remaining) is set to true in the response, there may be more documents matching your filter that can be patched, issue a follow up request to patch those documents.
 
-Because this operation uses a query to determine which rows need to be patched, it will be billed as a query & a patch operation (1 write, 2 queries total).
+This operation uses a query to determine which rows need to be patched.
 
 If `patch_by_filter` is used in the same request as other write operations, it is applied after `delete_by_filter` but before any other write operations. `patch_by_filter` will not apply to any rows which were deleted.
 
@@ -3222,14 +3344,12 @@ For same-region copies, consider using the faster and cheaper
 
 #### Monitoring copy progress
 
-To monitor the progress of a copy while it runs, start an asynchronous copy operation and poll its status.
+To monitor the progress of a copy while it runs, start the copy asynchronously
+and poll its status.
 
-The client libraries expose `start_copy_from()` / `startCopyFrom()` namespace methods that start a copy operation and return a token.
-Pass the token to `poll_copy_from()` / `pollCopyFrom()` to obtain the running operation's status and the final result.
-While the status is "running", poll responses contain a `progress` field that helps gauge whether the copy is proceeding as expected.
-
-If you are using the HTTP API, send an [asynchronous `copy_from_namespace` request](/docs/api-overview#asynchronous-requests) instead.
-The operation polling responses contain a `progress` field as well.
+The client libraries expose `start_copy_from()` / `startCopyFrom()` methods that
+start a copy and return a token. Pass the token to `poll_copy_from()` /
+`pollCopyFrom()` to get the copy's status and, once it finishes, its result.
 
 <!-- multilang -->
 ```bash
@@ -3514,8 +3634,74 @@ while (true) {
 ```
 <!-- /multilang -->
 
-Note that the `progress` field is optional and the format of the progress messages is not guaranteed to be stable.
-To detect completion of a copy operation, inspect the `status` field instead.
+With the HTTP API, start the copy with
+`POST /v2/namespaces/:namespace/async`, which requires the `write` role. The
+request body contains only `copy_from_namespace`, with the same values as the
+[parameter](#param-copy_from_namespace):
+
+```json
+{
+  "copy_from_namespace": "source-namespace"
+}
+```
+
+The endpoint always responds with `202 Accepted`, a `Location` header that
+points to the operation, and the operation's token:
+
+```json
+{
+  "token": "tpuf-job-cfn-01a2b3c4-d5e6-7f80-9a1b-2c3d4e5f6a7b"
+}
+```
+
+Unlike a write with the `Prefer: respond-async` header, described in
+[Asynchronous requests](/docs/api-overview#asynchronous-requests), this endpoint
+never runs the copy synchronously, so you always get a token back.
+
+Poll the copy with `GET /v1/namespaces/:namespace/operations/:token`, which
+requires the `read` role. The response has these fields:
+
+- `status` (string): `running` or `finished`.
+- `start_time` (string): when the copy started, such as `2026-12-14T12:52:02Z`.
+- `progress` (string, optional): while the copy runs, a description of its
+  progress for people to read. It can be absent. Its format can change. To
+  detect that a copy finished, check `status`.
+- `finish_time` (string): when the copy finished. Present once `status` is
+  `finished`.
+- `result` (object): present once `status` is `finished`. Contains `success`,
+  with the same fields as a [write response](#response), or `error`, with the
+  error's `status_code` and its [error body](/docs/errors#error-body) in
+  `detail`.
+
+turbopuffer keeps the result for one hour after the copy finishes. Polling after
+that returns `404`.
+
+## Billing
+
+turbopuffer bills each write request for the logical bytes it writes, with a
+10 KB minimum per request. Larger batches get a discount of up to 50%.
+Attributes that aren't filterable cost half. Writes bill vectors at 4 bytes per
+dimension, whatever their type, so `f16` and `i8` vectors cost the same to write
+as `f32`. See [write billing](/pricing#faq-write-billing) for the formula.
+
+Some operations bill differently:
+
+- [Patches](#param-patch_rows) cost the size of the patched
+  attributes, not the full documents, plus one query per write request to read
+  the patched documents.
+- [`delete_by_filter`](#param-delete_by_filter) costs the same as other deletes,
+  plus one query per write request to find the documents to delete.
+- [`patch_by_filter`](#param-patch_by_filter) costs a write and two
+  queries. One query is for the filter. The other is for the patch.
+- [Conditional writes](#conditional-writes) add one query per batch to check
+  the condition. When the condition isn't met, turbopuffer skips the write. It
+  bills no write bytes for a skipped write. It still bills the query.
+- [Native embedding](/docs/embedding) bills the tokens it embeds, even when a
+  conditional write then skips the row.
+- [Copies](#param-copy_from_namespace) get up to a 75% write discount: a 50%
+  copy discount that stacks with the batch discount. Copies from another region
+  also bill the logical size copied as returned bytes.
+- [Branching](#param-branch_from_namespace) costs a flat $0.032.
 
 
 ---

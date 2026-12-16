@@ -1,16 +1,34 @@
 # Export documents
 
-To export all documents in a namespace, use the [query](/docs/query) API to page
-through documents by advancing a filter on the `id` attribute.
+To get every document out of a namespace, page through [query](/docs/query)
+results in ID order. If you only need the documents in another namespace,
+[branch](/docs/branching) or [copy](/docs/write#param-copy_from_namespace) it
+instead: copying or branching is faster and costs less than an export plus a re-upsert.
 
-Documents inserted while the export is in progress will be included.
+## Copy or branch when you don't change the documents
 
-A common use-case for this is to copy your all documents to a different
-namespace after some client-side transformation. To copy documents without
-transformation, use [copy_from_namespace](/docs/write#param-copy_from_namespace)
-for a more efficient server-side copy (follow with
-[delete_by_filter](/docs/write/#param-delete_by_filter) to copy only a subset of
-documents).
+Export only when the documents have to pass through your code: to transform
+them, to make schema changes that turbopuffer can't apply in place, or to take them
+out of turbopuffer. For everything else, use one of these:
+
+| To                                               | Use                                                                                                                         |
+| ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
+| Duplicate a namespace in the same region         | [`branch_from_namespace`](/docs/branching): instant for any size, $0.032 per branch.                                        |
+| Copy to another region, cloud, or organization   | [`copy_from_namespace`](/docs/write#param-copy_from_namespace) with `source_region` or `source_api_key`.                    |
+| Copy only some documents                         | `copy_from_namespace`, then [`delete_by_filter`](/docs/write#param-delete_by_filter) on the copy.                           |
+| Re-encrypt with a new key, or change shard count | `copy_from_namespace` with a new [`encryption`](/docs/write#param-encryption) or [`sharding`](/docs/write#param-sharding). |
+| Keep an isolated backup                          | `copy_from_namespace`. See [Cross-region backups](/docs/backups).                                                           |
+
+**Note:** turbopuffer bills copies at up to a 75% write discount.
+
+## Page through results by ID
+
+Query with `rank_by` set to `["id", "asc"]`. Filter on IDs greater than the
+last ID of the previous page. Request up to 10,000 documents per page, which
+is the maximum `limit`. Stop when a page returns fewer.
+
+Set `include_attributes` to `true`. By default, queries return only `id`, so an
+export without it returns only IDs.
 
 <!-- multilang -->
 ```cs
@@ -35,6 +53,7 @@ while (true)
     {
         RankBy = RankBy.Attribute("id", RankByAttributeOrder.ASC),
         Limit = 10_000,
+        IncludeAttributes = true,
     };
     if (lastId != null)
     {
@@ -90,7 +109,8 @@ func main() {
 				Limit: turbopuffer.LimitParam{
 					Total: 10_000,
 				},
-				Filters: filters,
+				Filters:           filters,
+				IncludeAttributes: turbopuffer.IncludeAttributesParam{Bool: turbopuffer.Bool(true)},
 			},
 		)
 		if err != nil {
@@ -128,7 +148,8 @@ public class Export {
     while (true) {
       var queryParams = NamespaceQueryParams.builder()
         .rankBy(RankBy.attribute("id", RankByAttributeOrder.ASC))
-        .limit(10_000);
+        .limit(10_000)
+        .includeAttributes(true);
       if (lastId != null) {
         queryParams = queryParams.filters(Filter.gt("id", lastId));
       }
@@ -160,6 +181,7 @@ while True:
     result = ns.query(
         rank_by=('id', 'asc'),
         limit=10_000,
+        include_attributes=True,
         filters=('id', 'Gt', last_id) if last_id is not None else turbopuffer.omit,
     )
 
@@ -185,6 +207,7 @@ loop do
   result = ns.query(
     rank_by: ["id", "asc"],
     limit: 10_000,
+    include_attributes: true,
     filters: filters,
   )
 
@@ -214,7 +237,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         let mut query = ns
             .query()
             .rank_by(RankBy::attribute("id", RankByAttributeOrder::Asc))
-            .limit(10_000);
+            .limit(10_000)
+            .include_attributes(true);
         if let Some(last_id) = last_id {
             query = query.filters(Filter::gt("id", last_id));
         }
@@ -246,6 +270,7 @@ while (true) {
   const result = await ns.query({
     rank_by: ["id", "asc"],
     limit: 10_000,
+    include_attributes: true,
     filters: lastId !== null ? ["id", "Gt", lastId] : undefined,
   });
 
@@ -257,6 +282,40 @@ while (true) {
 }
 ```
 <!-- /multilang -->
+
+Running an export requires an API key with the
+[`read`](/docs/api-overview#roles) role.
+turbopuffer bills each page as a query.
+
+## Export a branch for a consistent snapshot
+
+An export reads the namespace while it changes, one page at a time. Writes
+during the export affect it depending on where they happen:
+
+- A new document appears only if its ID sorts after the last page you read.
+- A deleted document disappears only if you haven't exported it yet.
+- The export misses changes to documents you already exported.
+
+To export a single point in time, [branch](/docs/branching) the namespace
+first, export the branch, then delete it. Branching is instant. The branch
+only includes writes committed before you create it.
+
+## Upsert into a new namespace to change the schema
+
+You can't change an attribute's type, change most index settings, or delete an
+attribute in place, as [Schema](/docs/schema) explains. To make those changes, export
+the documents, transform them, and upsert them into a new namespace that sets
+the new schema on its first write.
+
+Write in large batches to keep the re-upsert fast and cheap. See
+[Ingestion](/docs/ingestion).
+
+## Next steps
+
+- [Branching](/docs/branching): copy-on-write clones and when to copy instead.
+- [Cross-region backups](/docs/backups): copy namespaces to another region on a
+  schedule.
+- [Ingestion](/docs/ingestion): write exported documents back quickly.
 
 
 ---

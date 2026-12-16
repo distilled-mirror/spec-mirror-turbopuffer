@@ -1,27 +1,48 @@
-# Warm cache
+# Warm namespace cache
 
 GET /v1/namespaces/:namespace/hint_cache_warm
 
-Tells turbopuffer to begin warming the namespace into cache
+Tells turbopuffer to begin warming the namespace into cache.
 
 **Hint Cache Warm** (Latency of the hint_cache_warm endpoint when warming is already in progress.)
 - Hint Latency Only (Warming in Background): p50=1ms, p90=1ms, p99=2ms
 
-Signal turbopuffer to prepare for low-latency requests. Hints turbopuffer that the client will send latency-sensitive requests in the near future,
-so that turbopuffer can get ready to serve those requests with low (warm) latency.
-turbopuffer responds by acknowledging the request.
-
-## Billing
-
-If turbopuffer is ready to serve requests with low latency, or it is already getting
-the namespace ready for low-latency queries, this request is free.
-Otherwise, this request is billed as a query that returns zero rows.
-
-## Use cases
+Hint that you're about to send latency-sensitive queries to a namespace, so
+turbopuffer can load it into cache and serve them with warm latency.
+Requires an API key with the [`read` or `write`](/docs/api-overview#roles) role.
 
 A common use case is for applications to send hints for all namespaces associated
 with a user whenever a user begins a new session, so that users don't experience
 cold latency when they trigger their first turbopuffer query.
+
+## Request
+
+**namespace** string
+required
+
+The name of the namespace in the request path.
+
+## Response
+
+turbopuffer acknowledges the hint with `202 Accepted` and doesn't wait for the
+cache to warm.
+
+**status** string
+
+Always `ACCEPTED`.
+
+---
+
+**message** string
+
+Says whether turbopuffer started warming the cache or it was already warming.
+
+```json
+{
+  "status": "ACCEPTED",
+  "message": "cache warm hint accepted"
+}
+```
 
 ## Examples
 
@@ -162,6 +183,12 @@ console.log(await ns.hintCacheWarm());
 // { "status": "ACCEPTED", "message": "cache warm hint accepted" }
 ```
 <!-- /multilang -->
+
+## Billing
+
+If turbopuffer is ready to serve requests with low latency, or it's already getting
+the namespace ready for low-latency queries, this request is free.
+Otherwise, this request is billed as a query that returns zero rows.
 
 
 ---

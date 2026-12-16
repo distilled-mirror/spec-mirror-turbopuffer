@@ -1,13 +1,16 @@
-# Metadata
+# Get namespace metadata
 
-## View metadata
-
-GET /v1/namespaces/:namespace/metadata
+GET /v2/namespaces/:namespace/metadata
 
 Returns metadata about a namespace.
 
 **Metadata** (Metadata lookup for a namespace.)
 - Metadata Latency: p50=11ms, p90=15ms, p99=29ms
+
+Get a namespace's schema, approximate size, timestamps, and configuration.
+Requires an API key with the [`read`](/docs/api-overview#roles) role. To change
+a namespace's pinning or read-only state, use
+[update namespace metadata](/docs/update-metadata).
 
 ## Response
 
@@ -46,7 +49,7 @@ Example: `"2024-03-15T10:30:45Z"`
 
 **last_write_at** string
 
-The timestamp when the namespace's data was last modified, in ISO 8601 format.
+The timestamp of the last write to the namespace, in ISO 8601 format.
 
 Example: `"2024-03-19T09:12:14Z"`
 
@@ -54,8 +57,8 @@ Example: `"2024-03-19T09:12:14Z"`
 
 **updated_at** string
 
-The timestamp when the namespace when the namespace's data or schema
-was last modified, in ISO 8601 format.
+The timestamp of the last write or schema change to the namespace, whichever
+is later, in ISO 8601 format.
 
 Example: `"2024-04-16T09:27:32Z"`
 
@@ -187,12 +190,12 @@ Example:
 Whether document and schema writes are rejected for the namespace. Omitted when
 `false`.
 
-## Example
+## Examples
 
 <!-- multilang -->
 ```bash
 # choose best region: https://turbopuffer.com/docs/regions
-curl https://aws-us-west-2.turbopuffer.com/v1/namespaces/metadata-curl/metadata \
+curl https://aws-us-west-2.turbopuffer.com/v2/namespaces/metadata-curl/metadata \
   -X GET --fail-with-body \
   -H "Authorization: Bearer $TURBOPUFFER_API_KEY"
 
@@ -351,93 +354,6 @@ console.log(metadata); // Prints a Turbopuffer.NamespaceMetadata object
 <!-- /multilang -->
 
 ## Billing
-
-This request is billed as a query that returns zero rows.
-
----
-
-## Change metadata
-
-PATCH /v1/namespaces/:namespace/metadata
-
-Updates metadata configuration for a namespace.
-
-Updates the configuration for a namespace.
-
-Used to configure [namespace pinning](/docs/pinning) and read-only state.
-
-### Request
-
-**pinning** object
-
-Configuration for [namespace pinning](/docs/pinning), which provisions reserved
-compute for a namespace to provide predictable cost and performance for large
-namespaces with sustained query volume, with always-warm cache.
-
-Set to `null` to remove pinning from a namespace.
-
-Contains the following fields:
-
-- `replicas` (integer, optional): The number of read replicas to provision.
-  Defaults to `1`. Each replica runs on its own reserved node, increases read
-  throughput, and multiplies pinning cost.
-
-Example (enable pinning):
-```json
-{
-  "pinning": {
-    "replicas": 2
-  }
-}
-```
-
-Example (use defaults):
-```json
-{
-  "pinning": true
-}
-```
-
-Example (disable pinning):
-```json
-{
-  "pinning": null
-}
-```
-
----
-
-**read_only** boolean
-
-Set to `true` to reject document and schema writes, or `false` to allow them.
-Metadata updates remain available.
-
-Writes already in progress may still commit after this setting is enabled. It
-should not be used as a transactional write barrier.
-
-Branches and copies inherit the source namespace's setting when they are
-created. Their setting can be changed independently afterward.
-
-Example (disable writes):
-```json
-{
-  "read_only": true
-}
-```
-
-Example (enable writes):
-```json
-{
-  "read_only": false
-}
-```
-
-### Response
-
-Returns the updated namespace metadata. See [View Metadata](#view-metadata) response
-fields for details.
-
-### Billing
 
 This request is billed as a query that returns zero rows.
 

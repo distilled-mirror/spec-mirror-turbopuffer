@@ -537,7 +537,12 @@ The encoding to use for the vectors in the response. The supported encodings
   If `float`, vectors are returned as arrays of numbers.
 
   If `base64`, vectors are returned as base64-encoded strings representing the
-  vectors serialized in little-endian float32 binary format.
+  vectors serialized in little-endian float32 binary format, regardless of the
+  schema's element type. Base64 responses are smaller and faster to parse than
+  arrays of numbers.
+
+  The official SDKs include helpers that decode base64 vectors, such as
+  `decode_vector` in Python and `decodeVector` in TypeScript.
 
   This parameter has no effect if no vector attributes are included in the
   response (see the [include_attributes](#param-include_attributes) parameter).

@@ -362,6 +362,8 @@ This request is billed as a query that returns zero rows.
 
 This page: [/docs/metadata.md](https://turbopuffer.com/docs/metadata.md)
 
+Search the docs: https://turbopuffer.com/api/search/docs/pages?q=your+question returns the best matching pages as JSON.
+
 All documentation pages: [/llms.txt](https://turbopuffer.com/llms.txt)
 
 All documentation in one file: [/llms-full.txt](https://turbopuffer.com/llms-full.txt)

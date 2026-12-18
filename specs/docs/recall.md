@@ -286,6 +286,8 @@ For example, `num=30` on a 1M document namespace is billed as 300 queries. On a 
 
 This page: [/docs/recall.md](https://turbopuffer.com/docs/recall.md)
 
+Search the docs: https://turbopuffer.com/api/search/docs/pages?q=your+question returns the best matching pages as JSON.
+
 All documentation pages: [/llms.txt](https://turbopuffer.com/llms.txt)
 
 All documentation in one file: [/llms-full.txt](https://turbopuffer.com/llms-full.txt)

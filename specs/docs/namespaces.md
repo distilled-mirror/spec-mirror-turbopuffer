@@ -227,6 +227,8 @@ turbopuffer doesn't bill requests to list namespaces.
 
 This page: [/docs/namespaces.md](https://turbopuffer.com/docs/namespaces.md)
 
+Search the docs: https://turbopuffer.com/api/search/docs/pages?q=your+question returns the best matching pages as JSON.
+
 All documentation pages: [/llms.txt](https://turbopuffer.com/llms.txt)
 
 All documentation in one file: [/llms-full.txt](https://turbopuffer.com/llms-full.txt)

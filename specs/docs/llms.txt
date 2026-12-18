@@ -7,6 +7,9 @@
 
 > In production: 1T+ documents, 100k+ queries/s, 10M+ writes/s.
 
+Search the docs with https://turbopuffer.com/api/search/docs/pages?q=your+question,
+which returns JSON with the best matching pages and their Markdown URLs.
+
 - [Pricing](https://turbopuffer.com/pricing.md): Plan minimums, usage rates, discounts, and billing rules
 
 - [Introduction](https://turbopuffer.com/docs/index.md): What turbopuffer is and how it works

@@ -185,6 +185,8 @@ this is unlikely to have a large effect on your bill (1B vectors = 6TB would be
 
 This page: [/docs/regions.md](https://turbopuffer.com/docs/regions.md)
 
+Search the docs: https://turbopuffer.com/api/search/docs/pages?q=your+question returns the best matching pages as JSON.
+
 All documentation pages: [/llms.txt](https://turbopuffer.com/llms.txt)
 
 All documentation in one file: [/llms-full.txt](https://turbopuffer.com/llms-full.txt)

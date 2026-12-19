@@ -62,11 +62,16 @@ Operations that support asynchronous requests are:
 
 ### Turn on asynchronous requests
 
-To turn on asynchronous requests, send the `Prefer: respond-async` header to allow the server to start the operation in the background. The server then returns `202 Accepted` with a `Location` header pointing to the operation. Poll that location to check on progress: the response is `{"status": "running"}` until the operation finishes. After that, the response contains the result.
+To turn on asynchronous requests, send the `Prefer: respond-async` header to allow the server to start the operation in the background. The server then returns `202 Accepted` with a `Location` header pointing to the operation.
 
-The result is retained for one hour after the operation finishes. Polling afterwards returns `404`.
+Poll the URL in the `Location` header with `GET` until `status` is `finished`. The response then includes the `result`. turbopuffer keeps the result for one hour after the operation finishes. Polling afterwards returns `404`.
 
 **Note:** The `Prefer: respond-async` header defines a preference. turbopuffer might still return a synchronous response for efficiency or load reasons.
+
+While `status` is `running`, the response can include two optional progress fields:
+
+- `progress`: a human-readable description of the work in progress. Its format can change.
+- `progress_percent`: a best-effort estimation of the percentage of work completed, from 0 to 100. Only some operations report this.
 
 ### Configuring timeouts
 

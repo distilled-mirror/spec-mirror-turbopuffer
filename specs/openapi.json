@@ -1822,6 +1822,12 @@
               "progress": {
                 "type": "string",
                 "description": "A freeform description of the operation's progress. May be absent, and its format may change.\n"
+              },
+              "progress_percent": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100,
+                "description": "A best-effort estimation of the percentage of work completed, from 0 to 100. May not be present.\n"
               }
             }
           },

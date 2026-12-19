@@ -3373,7 +3373,8 @@ curl https://aws-us-west-2.turbopuffer.com/v1/namespaces/write-copy-progress-des
 # Response (while running):
 #   {
 #     "status": "running",
-#     "progress": "index: copied 104857600 bytes"
+#     "progress": "index: copied 4,294 of 12,885 MB (overall 50.2% in 72s)",
+#     "progress_percent": 50.2
 #   }
 # Response (finished successfully):
 #   {
@@ -3666,6 +3667,8 @@ requires the `read` role. The response has these fields:
 - `progress` (string, optional): while the copy runs, a description of its
   progress for people to read. It can be absent. Its format can change. To
   detect that a copy finished, check `status`.
+- `progress_percent` (number, optional): a best-effort estimation of the
+  percentage of work completed, from 0 to 100. May not be present.
 - `finish_time` (string): when the copy finished. Present once `status` is
   `finished`.
 - `result` (object): present once `status` is `finished`. Contains `success`,

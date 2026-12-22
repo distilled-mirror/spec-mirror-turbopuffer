@@ -1277,6 +1277,10 @@
             "description": "How to rank the documents in the namespace.\n",
             "x-stainless-any": true
           },
+          "order_by": {
+            "description": "Alias of `rank_by`. Only one of the two can be set.\n",
+            "x-stainless-any": true
+          },
           "top_k": {
             "description": "Alias for `limit.total`. The number of results to return.",
             "type": "integer",

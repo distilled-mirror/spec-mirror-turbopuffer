@@ -220,6 +220,19 @@ default: id
 List of attribute names to return in the response. Can be set to `true` to
   return all attributes. Return only the ones you need for best performance.
 
+Example (Specific attributes):
+```json
+[
+  "title",
+  "url"
+]
+```
+
+Example (All attributes):
+```json
+true
+```
+
 ---
 
 **exclude_attributes** array[string]

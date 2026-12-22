@@ -307,7 +307,7 @@ tpuf = turbopuffer.Turbopuffer(
 ns = tpuf.namespace(f"metadata-inspect-example-py")
 
 metadata = ns.metadata()
-print(metadata)  # returns a turbopuffer.NamespaceMetadata object
+print(metadata.to_json())  # metadata is a turbopuffer.NamespaceMetadata object
 ```
 ```ruby
 require "turbopuffer"

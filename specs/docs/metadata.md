@@ -1,3 +1,5 @@
+> For AI agents: Search all turbopuffer docs with https://turbopuffer.com/api/search/docs/pages?q=your+question (returns JSON with matching pages and `.md` URLs). Full page index: https://turbopuffer.com/llms.txt.
+
 # Get namespace metadata
 
 GET /v2/namespaces/:namespace/metadata
@@ -361,8 +363,6 @@ This request is billed as a query that returns zero rows.
 ---
 
 This page: [/docs/metadata.md](https://turbopuffer.com/docs/metadata.md)
-
-Search the docs: https://turbopuffer.com/api/search/docs/pages?q=your+question returns the best matching pages as JSON.
 
 All documentation pages: [/llms.txt](https://turbopuffer.com/llms.txt)
 

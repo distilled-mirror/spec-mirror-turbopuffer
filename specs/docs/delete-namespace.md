@@ -1,3 +1,5 @@
+> For AI agents: Search all turbopuffer docs with https://turbopuffer.com/api/search/docs/pages?q=your+question (returns JSON with matching pages and `.md` URLs). Full page index: https://turbopuffer.com/llms.txt.
+
 # Delete namespace
 
 DELETE /v2/namespaces/:namespace
@@ -172,8 +174,6 @@ stops when you delete it.
 ---
 
 This page: [/docs/delete-namespace.md](https://turbopuffer.com/docs/delete-namespace.md)
-
-Search the docs: https://turbopuffer.com/api/search/docs/pages?q=your+question returns the best matching pages as JSON.
 
 All documentation pages: [/llms.txt](https://turbopuffer.com/llms.txt)
 

@@ -1,3 +1,5 @@
+> For AI agents: Search all turbopuffer docs with https://turbopuffer.com/api/search/docs/pages?q=your+question (returns JSON with matching pages and `.md` URLs). Full page index: https://turbopuffer.com/llms.txt.
+
 # Write documents
 
 POST /v2/namespaces/:namespace
@@ -1791,7 +1793,7 @@ Console.WriteLine(writeResult.RowsAffected); // 2
 var queryResult = await ns.Query(
     new NamespaceQueryParams
     {
-        RankBy = RankBy.Attribute("id", RankByAttributeOrder.ASC),
+        OrderBy = RankBy.Attribute("id", RankByAttributeOrder.ASC),
         Limit = 10,
         IncludeAttributes = true,
     }
@@ -1963,7 +1965,7 @@ public class WriteConditional {
 
     var queryResult = ns.query(
       NamespaceQueryParams.builder()
-        .rankBy(RankBy.attribute("id", RankByAttributeOrder.ASC))
+        .orderBy(RankBy.attribute("id", RankByAttributeOrder.ASC))
         .limit(10)
         .includeAttributes(true)
         .build()
@@ -2147,7 +2149,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let results = ns
         .query()
-        .rank_by(RankBy::attribute("id", RankByAttributeOrder::Asc))
+        .order_by(RankBy::attribute("id", RankByAttributeOrder::Asc))
         .limit(10)
         .include_attributes(true)
         .send()
@@ -2217,7 +2219,7 @@ const writeResult = await ns.write({
 console.log(writeResult.rows_affected); // 2
 
 const results = await ns.query({
-  rank_by: [
+  order_by: [
     "id",
     "asc",
   ],
@@ -2591,7 +2593,7 @@ result = ns.write(
 )
 print(result.rows_affected)  # 1
 
-results = ns.query(rank_by=("id", "asc"), limit=10)
+results = ns.query(order_by=("id", "asc"), limit=10)
 print(len(results.rows))  # 1
 ```
 ```ruby
@@ -2625,7 +2627,7 @@ result = ns.write(
 puts result.rows_affected # 1
 
 results = ns.query(
-  rank_by: [
+  order_by: [
     "id",
     "asc",
   ],
@@ -2675,7 +2677,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let results = ns
         .query()
-        .rank_by(RankBy::attribute("id", RankByAttributeOrder::Asc))
+        .order_by(RankBy::attribute("id", RankByAttributeOrder::Asc))
         .limit(10)
         .send()
         .await?;
@@ -2715,7 +2717,7 @@ const writeResult = await ns.write({
 console.log(writeResult.rows_affected); // 1
 
 const results = await ns.query({
-  rank_by: [
+  order_by: [
     "id",
     "asc",
   ],
@@ -2805,7 +2807,7 @@ Console.WriteLine(writeResult.RowsAffected); // 2
 var queryResult = await ns.Query(
     new NamespaceQueryParams
     {
-        RankBy = RankBy.Attribute("id", RankByAttributeOrder.ASC),
+        OrderBy = RankBy.Attribute("id", RankByAttributeOrder.ASC),
         Limit = 10,
         IncludeAttributes = new List<string> { "status" },
     }
@@ -2939,7 +2941,7 @@ public class WritePatchByFilter {
 
     var queryResult = ns.query(
       NamespaceQueryParams.builder()
-        .rankBy(RankBy.attribute("id", RankByAttributeOrder.ASC))
+        .orderBy(RankBy.attribute("id", RankByAttributeOrder.ASC))
         .limit(10)
         .includeAttributes("status")
         .build()
@@ -2995,7 +2997,7 @@ result = ns.write(
 )
 print(result.rows_affected)  # 2
 
-results = ns.query(rank_by=("id", "asc"), include_attributes=["status"], limit=10)
+results = ns.query(order_by=("id", "asc"), include_attributes=["status"], limit=10)
 for row in results.rows:
     print(f"ID {row['id']}: {row['status']}")  # IDs 101 and 103 are now archived
 ```
@@ -3033,7 +3035,7 @@ result = ns.write(
 puts result.rows_affected # 2
 
 results = ns.query(
-  rank_by: [
+  order_by: [
     "id",
     "asc",
   ],
@@ -3102,7 +3104,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let results = ns
         .query()
-        .rank_by(RankBy::attribute("id", RankByAttributeOrder::Asc))
+        .order_by(RankBy::attribute("id", RankByAttributeOrder::Asc))
         .include_attributes(["status"])
         .limit(10)
         .send()
@@ -3149,7 +3151,7 @@ const writeResult = await ns.write({
 console.log(writeResult.rows_affected); // 2
 
 const results = await ns.query({
-  rank_by: [
+  order_by: [
     "id",
     "asc",
   ],
@@ -3710,8 +3712,6 @@ Some operations bill differently:
 ---
 
 This page: [/docs/write.md](https://turbopuffer.com/docs/write.md)
-
-Search the docs: https://turbopuffer.com/api/search/docs/pages?q=your+question returns the best matching pages as JSON.
 
 All documentation pages: [/llms.txt](https://turbopuffer.com/llms.txt)
 

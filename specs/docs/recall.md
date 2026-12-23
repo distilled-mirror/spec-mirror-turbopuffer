@@ -1,3 +1,5 @@
+> For AI agents: Search all turbopuffer docs with https://turbopuffer.com/api/search/docs/pages?q=your+question (returns JSON with matching pages and `.md` URLs). Full page index: https://turbopuffer.com/llms.txt.
+
 # Evaluate recall
 
 POST /v1/namespaces/:namespace/_debug/recall
@@ -285,8 +287,6 @@ For example, `num=30` on a 1M document namespace is billed as 300 queries. On a 
 ---
 
 This page: [/docs/recall.md](https://turbopuffer.com/docs/recall.md)
-
-Search the docs: https://turbopuffer.com/api/search/docs/pages?q=your+question returns the best matching pages as JSON.
 
 All documentation pages: [/llms.txt](https://turbopuffer.com/llms.txt)
 

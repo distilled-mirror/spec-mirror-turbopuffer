@@ -1,3 +1,5 @@
+> For AI agents: Search all turbopuffer docs with https://turbopuffer.com/api/search/docs/pages?q=your+question (returns JSON with matching pages and `.md` URLs). Full page index: https://turbopuffer.com/llms.txt.
+
 # List namespaces
 
 GET /v1/namespaces
@@ -226,8 +228,6 @@ turbopuffer doesn't bill requests to list namespaces.
 ---
 
 This page: [/docs/namespaces.md](https://turbopuffer.com/docs/namespaces.md)
-
-Search the docs: https://turbopuffer.com/api/search/docs/pages?q=your+question returns the best matching pages as JSON.
 
 All documentation pages: [/llms.txt](https://turbopuffer.com/llms.txt)
 

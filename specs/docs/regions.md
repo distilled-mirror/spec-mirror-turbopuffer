@@ -1,3 +1,5 @@
+> For AI agents: Search all turbopuffer docs with https://turbopuffer.com/api/search/docs/pages?q=your+question (returns JSON with matching pages and `.md` URLs). Full page index: https://turbopuffer.com/llms.txt.
+
 # Regions
 
 In addition to these public clusters, we run
@@ -184,8 +186,6 @@ this is unlikely to have a large effect on your bill (1B vectors = 6TB would be
 ---
 
 This page: [/docs/regions.md](https://turbopuffer.com/docs/regions.md)
-
-Search the docs: https://turbopuffer.com/api/search/docs/pages?q=your+question returns the best matching pages as JSON.
 
 All documentation pages: [/llms.txt](https://turbopuffer.com/llms.txt)
 

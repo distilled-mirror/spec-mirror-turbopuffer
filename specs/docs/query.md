@@ -1,3 +1,5 @@
+> For AI agents: Search all turbopuffer docs with https://turbopuffer.com/api/search/docs/pages?q=your+question (returns JSON with matching pages and `.md` URLs). Full page index: https://turbopuffer.com/llms.txt.
+
 # Query documents
 
 POST /v2/namespaces/:namespace/query
@@ -158,6 +160,15 @@ Example (kNN):
   ["Embed", "foxes that jump"]
 ]
 ```
+
+**order_by** array
+optional
+
+Alias of [`rank_by`](#param-rank_by) that reads more naturally when [ordering by attributes](#ordering-by-attributes). It accepts every value `rank_by` does, including in [multi-queries](#multi-queries).
+
+Set `rank_by` or `order_by`, not both. A query with both returns HTTP 422 with `duplicate field rank_by`.
+
+The SDKs support `order_by` from Python 3.5.0, TypeScript 2.16.0, Go 2.12.0, Java 2.16.0, C# 0.16.0, Ruby 2.13.0 and Rust 0.3.0. The Python SDK 3.5.0 requires Python 3.11 or later: on Python 3.10, `pip install turbopuffer` installs an older SDK without `order_by`.
 
 ---
 
@@ -1249,7 +1260,7 @@ console.log(result.rows);
 
 ### Ordering by attributes
 
-You can specify a `rank_by` parameter to order results by a specific attribute (i.e. SQL `ORDER BY`). For example, to order by timestamp in descending order:
+Use [`order_by`](#param-order_by) to order results by a specific attribute (i.e. SQL `ORDER BY`). It's an alias of `rank_by`, which works the same way. For example, to order by timestamp in descending order:
 
 <!-- multilang -->
 ```bash
@@ -1264,7 +1275,7 @@ curl https://aws-us-west-2.turbopuffer.com/v2/namespaces/query-ordering-example-
      "Lt",
      "2024-03-01T00:00:00.000Z"
    ],
-   "rank_by": [
+   "order_by": [
      "timestamp",
      "desc"
    ],
@@ -1291,7 +1302,7 @@ var result = await ns.Query(
     new NamespaceQueryParams
     {
         Filters = Filter.Lt("timestamp", new DateTime(2024, 3, 1, 0, 0, 0, DateTimeKind.Utc)), // Documents before March 1, 2024
-        RankBy = RankBy.Attribute("timestamp", RankByAttributeOrder.DESC), // Order by timestamp in descending order
+        OrderBy = RankBy.Attribute("timestamp", RankByAttributeOrder.DESC), // Order by timestamp in descending order
         Limit = 1000,
         IncludeAttributes = new List<string> { "title", "timestamp" },
     }
@@ -1329,7 +1340,7 @@ func main() {
 		ctx,
 		turbopuffer.NamespaceQueryParams{
 			Filters: turbopuffer.NewFilterLt("timestamp", time.Date(2024, 3, 1, 0, 0, 0, 0, time.UTC)), // Documents before March 1, 2024
-			RankBy:  turbopuffer.NewRankByAttribute("timestamp", turbopuffer.RankByAttributeOrderDesc), // Order by timestamp in descending order
+			OrderBy:  turbopuffer.NewRankByAttribute("timestamp", turbopuffer.RankByAttributeOrderDesc), // Order by timestamp in descending order
 			Limit: turbopuffer.LimitParam{
 				Total: 1000,
 			},
@@ -1371,7 +1382,7 @@ public class QueryOrdering {
     var result = ns.query(
       NamespaceQueryParams.builder()
         .filters(Filter.lt("timestamp", ZonedDateTime.of(2024, 3, 1, 0, 0, 0, 0, ZoneOffset.UTC))) // Documents before March 1, 2024
-        .rankBy(RankBy.attribute("timestamp", RankByAttributeOrder.DESC)) // Order by timestamp in descending order
+        .orderBy(RankBy.attribute("timestamp", RankByAttributeOrder.DESC)) // Order by timestamp in descending order
         .limit(1000)
         .includeAttributes("title", "timestamp")
         .build()
@@ -1397,7 +1408,7 @@ ns = tpuf.namespace(f'query-ordering-example-py')
 
 result = ns.query(
     filters=('timestamp', 'Lt', datetime(2024, 3, 1, 0, 0, 0)),  # Documents before March 1, 2024
-    rank_by=('timestamp', 'desc'),  # Order by timestamp in descending order
+    order_by=('timestamp', 'desc'),  # Order by timestamp in descending order
     limit=1000,
     include_attributes=['title', 'timestamp']
 )
@@ -1424,7 +1435,7 @@ result = ns.query(
     "Lt",
     DateTime.new(2024, 3, 1, 0, 0, 0),
   ], # Documents before March 1, 2024
-  rank_by: [
+  order_by: [
     "timestamp",
     "desc",
   ], # Order by timestamp in descending order
@@ -1460,7 +1471,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             "2024-03-01T00:00:00Z".parse::<Timestamp>()?,
         ))
         // Order by timestamp in descending order
-        .rank_by(RankBy::attribute("timestamp", RankByAttributeOrder::Desc))
+        .order_by(RankBy::attribute("timestamp", RankByAttributeOrder::Desc))
         .limit(1000)
         .include_attributes(["title", "timestamp"])
         .send()
@@ -1491,7 +1502,7 @@ const result = await ns.query({
     "Lt",
     new Date("2024-03-01").toISOString(),
   ], // Documents before March 1, 2024
-  rank_by: [
+  order_by: [
     "timestamp",
     "desc",
   ], // Order by timestamp in descending order
@@ -1511,24 +1522,24 @@ console.log(result.rows);
 You can order by up to 8 attributes by passing an array of `[attribute, direction]` tuples. Results are ordered by the first attribute, with ties broken by each subsequent attribute in turn (i.e. SQL `ORDER BY category ASC, score DESC`):
 
 ```json
-"rank_by": [
+"order_by": [
   ["category", "asc"],
   ["score", "desc"]
 ]
 ```
 
-Similar to SQL, the ordering of results is not guaranteed when multiple documents have the same value for every attribute in the `rank_by` parameter. Array attributes aren't supported.
+Similar to SQL, the ordering of results is not guaranteed when multiple documents have the same value for every attribute in the `order_by` parameter. Array attributes aren't supported.
 
-Documents with a missing or `null` value for the `rank_by` attribute are sorted first in ascending order and last in descending order.
+Documents with a missing or `null` value for the `order_by` attribute are sorted first in ascending order and last in descending order.
 
 ### Lookups
 
-To find all documents matching filters when order isn't important to you, rank
+To find all documents matching filters when order isn't important to you, order
 by the `id` attribute, which is guaranteed to be present in every namespace:
 
 ```json
 "filters": [...],
-"rank_by": [
+"order_by": [
   "id",
   "asc"
 ],
@@ -2410,7 +2421,7 @@ curl https://aws-us-west-2.turbopuffer.com/v2/namespaces/query-pagination-exampl
        ["id", "Gt", 1]
      ]
    ],
-   "rank_by": ["id", "asc"],
+   "order_by": ["id", "asc"],
    "limit": 1000
  }'
 ```
@@ -2441,7 +2452,7 @@ while (true)
     var result = await ns.Query(
         new NamespaceQueryParams
         {
-            RankBy = RankBy.Attribute("id", RankByAttributeOrder.ASC),
+            OrderBy = RankBy.Attribute("id", RankByAttributeOrder.ASC),
             Limit = 1000,
             Filters = filters,
         }
@@ -2496,7 +2507,7 @@ func main() {
 		result, err := ns.Query(
 			ctx,
 			turbopuffer.NamespaceQueryParams{
-				RankBy: turbopuffer.NewRankByAttribute("id", turbopuffer.RankByAttributeOrderAsc),
+				OrderBy: turbopuffer.NewRankByAttribute("id", turbopuffer.RankByAttributeOrderAsc),
 				Limit: turbopuffer.LimitParam{
 					Total: 1000,
 				},
@@ -2546,7 +2557,7 @@ public class QueryPagination {
       }
       var result = ns.query(
         NamespaceQueryParams.builder()
-          .rankBy(RankBy.attribute("id", RankByAttributeOrder.ASC))
+          .orderBy(RankBy.attribute("id", RankByAttributeOrder.ASC))
           .limit(1000)
           .filters(filters)
           .build()
@@ -2584,7 +2595,7 @@ while True:
         filters.append(('id', 'Gt', last_id))
 
     result = ns.query(
-        rank_by=('id', 'asc'),
+        order_by=('id', 'asc'),
         limit=1000,
         filters=('And', filters),
     )
@@ -2612,7 +2623,7 @@ loop do
   end
 
   result = ns.query(
-    rank_by: [
+    order_by: [
       "id",
       "asc",
     ],
@@ -2656,7 +2667,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
         let result = ns
             .query()
-            .rank_by(RankBy::attribute("id", RankByAttributeOrder::Asc))
+            .order_by(RankBy::attribute("id", RankByAttributeOrder::Asc))
             .limit(1000)
             .filters(Filter::and(filters))
             .send()
@@ -2691,7 +2702,7 @@ while (true) {
   if (lastId !== null) filters.push(["id", "Gt", lastId]);
 
   const result = await ns.query({
-    rank_by: [
+    order_by: [
       "id",
       "asc",
     ],
@@ -2726,8 +2737,6 @@ queried. Pinning bills by GB-hours instead.
 ---
 
 This page: [/docs/query.md](https://turbopuffer.com/docs/query.md)
-
-Search the docs: https://turbopuffer.com/api/search/docs/pages?q=your+question returns the best matching pages as JSON.
 
 All documentation pages: [/llms.txt](https://turbopuffer.com/llms.txt)
 

@@ -7,8 +7,10 @@
 
 > In production: 1T+ documents, 100k+ queries/s, 10M+ writes/s.
 
-Search the docs with https://turbopuffer.com/api/search/docs/pages?q=your+question,
-which returns JSON with the best matching pages and their Markdown URLs.
+For specific parameters, error messages, limits, or questions that span multiple
+pages, query https://turbopuffer.com/api/search/docs/pages?q=your+question
+(returns JSON with matching sections and their Markdown URLs) instead of guessing
+pages.
 
 - [Pricing](https://turbopuffer.com/pricing.md): Plan minimums, usage rates, discounts, and billing rules
 
@@ -56,6 +58,13 @@ which returns JSON with the best matching pages and their Markdown URLs.
 - [Chunking](https://turbopuffer.com/docs/chunking.md): Chunking strategies to improve recall for text and vector search
 - [Testing](https://turbopuffer.com/docs/testing.md): Test with isolated per-test namespaces
 - [Permissions](https://turbopuffer.com/docs/permissions.md): Manage document-level access and permissions
+
+## Integrations
+
+- [Agent skills](https://turbopuffer.com/docs/agent-skills.md): Install the turbopuffer skill in Claude Code or Cursor to write queries and troubleshoot search results.
+- [LangChain](https://turbopuffer.com/docs/langchain.md): Store LangChain documents in turbopuffer and filter similarity searches by document metadata.
+- [Mastra](https://turbopuffer.com/docs/mastra.md): Connect a Mastra vector store to a turbopuffer namespace, write vectors, and search by metadata.
+- [Parallel](https://turbopuffer.com/docs/parallel.md): Use the Parallel Task API to search a turbopuffer namespace and the public web in the same research task.
 
 ## BYOC
 

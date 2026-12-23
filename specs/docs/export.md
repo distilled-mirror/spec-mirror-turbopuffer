@@ -1,3 +1,5 @@
+> For AI agents: Search all turbopuffer docs with https://turbopuffer.com/api/search/docs/pages?q=your+question (returns JSON with matching pages and `.md` URLs). Full page index: https://turbopuffer.com/llms.txt.
+
 # Export documents
 
 To get every document out of a namespace, page through [query](/docs/query)
@@ -23,7 +25,7 @@ out of turbopuffer. For everything else, use one of these:
 
 ## Page through results by ID
 
-Query with `rank_by` set to `["id", "asc"]`. Filter on IDs greater than the
+Query with `order_by` set to `["id", "asc"]`. Filter on IDs greater than the
 last ID of the previous page. Request up to 10,000 documents per page, which
 is the maximum `limit`. Stop when a page returns fewer.
 
@@ -51,7 +53,7 @@ while (true)
 {
     var queryParams = new NamespaceQueryParams
     {
-        RankBy = RankBy.Attribute("id", RankByAttributeOrder.ASC),
+        OrderBy = RankBy.Attribute("id", RankByAttributeOrder.ASC),
         Limit = 10_000,
         IncludeAttributes = true,
     };
@@ -105,7 +107,7 @@ func main() {
 		result, err := ns.Query(
 			ctx,
 			turbopuffer.NamespaceQueryParams{
-				RankBy: turbopuffer.NewRankByAttribute("id", turbopuffer.RankByAttributeOrderAsc),
+				OrderBy: turbopuffer.NewRankByAttribute("id", turbopuffer.RankByAttributeOrderAsc),
 				Limit: turbopuffer.LimitParam{
 					Total: 10_000,
 				},
@@ -147,7 +149,7 @@ public class Export {
     JsonValue lastId = null;
     while (true) {
       var queryParams = NamespaceQueryParams.builder()
-        .rankBy(RankBy.attribute("id", RankByAttributeOrder.ASC))
+        .orderBy(RankBy.attribute("id", RankByAttributeOrder.ASC))
         .limit(10_000)
         .includeAttributes(true);
       if (lastId != null) {
@@ -179,7 +181,7 @@ ns = tpuf.namespace(f'export-example-py')
 last_id = None
 while True:
     result = ns.query(
-        rank_by=('id', 'asc'),
+        order_by=('id', 'asc'),
         limit=10_000,
         include_attributes=True,
         filters=('id', 'Gt', last_id) if last_id is not None else turbopuffer.omit,
@@ -205,7 +207,7 @@ last_id = nil
 loop do
   filters = last_id ? ["id", "Gt", last_id] : nil
   result = ns.query(
-    rank_by: ["id", "asc"],
+    order_by: ["id", "asc"],
     limit: 10_000,
     include_attributes: true,
     filters: filters,
@@ -236,7 +238,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     loop {
         let mut query = ns
             .query()
-            .rank_by(RankBy::attribute("id", RankByAttributeOrder::Asc))
+            .order_by(RankBy::attribute("id", RankByAttributeOrder::Asc))
             .limit(10_000)
             .include_attributes(true);
         if let Some(last_id) = last_id {
@@ -268,7 +270,7 @@ const ns = tpuf.namespace(`export-example-ts`);
 let lastId: string | number | null = null;
 while (true) {
   const result = await ns.query({
-    rank_by: ["id", "asc"],
+    order_by: ["id", "asc"],
     limit: 10_000,
     include_attributes: true,
     filters: lastId !== null ? ["id", "Gt", lastId] : undefined,
@@ -321,8 +323,6 @@ Write in large batches to keep the re-upsert fast and cheap. See
 ---
 
 This page: [/docs/export.md](https://turbopuffer.com/docs/export.md)
-
-Search the docs: https://turbopuffer.com/api/search/docs/pages?q=your+question returns the best matching pages as JSON.
 
 All documentation pages: [/llms.txt](https://turbopuffer.com/llms.txt)
 

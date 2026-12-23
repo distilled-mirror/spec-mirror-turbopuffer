@@ -1,3 +1,5 @@
+> For AI agents: Search all turbopuffer docs with https://turbopuffer.com/api/search/docs/pages?q=your+question (returns JSON with matching pages and `.md` URLs). Full page index: https://turbopuffer.com/llms.txt.
+
 # API overview
 
 The turbopuffer REST API lets you interact with the turbopuffer platform programmatically. Use it to perform operations like writing data, querying, managing namespaces, and more.
@@ -260,8 +262,6 @@ https://github.com/turbopuffer/turbopuffer-openapi
 ---
 
 This page: [/docs/api-overview.md](https://turbopuffer.com/docs/api-overview.md)
-
-Search the docs: https://turbopuffer.com/api/search/docs/pages?q=your+question returns the best matching pages as JSON.
 
 All documentation pages: [/llms.txt](https://turbopuffer.com/llms.txt)
 

@@ -1,3 +1,5 @@
+> For AI agents: Search all turbopuffer docs with https://turbopuffer.com/api/search/docs/pages?q=your+question (returns JSON with matching pages and `.md` URLs). Full page index: https://turbopuffer.com/llms.txt.
+
 # Warm namespace cache
 
 GET /v1/namespaces/:namespace/hint_cache_warm
@@ -194,8 +196,6 @@ Otherwise, this request is billed as a query that returns zero rows.
 ---
 
 This page: [/docs/warm-cache.md](https://turbopuffer.com/docs/warm-cache.md)
-
-Search the docs: https://turbopuffer.com/api/search/docs/pages?q=your+question returns the best matching pages as JSON.
 
 All documentation pages: [/llms.txt](https://turbopuffer.com/llms.txt)
 
